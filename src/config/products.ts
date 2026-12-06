@@ -26,6 +26,7 @@ export type Product = {
   og: string;
   /** Show the "Find us" map (ranch products). */
   showMap?: boolean;
+  related?: { href: string; text: string };
 };
 
 const gal = (slug: string) => [1, 2, 3, 4].map((i) => `${slug}/gallery-${i}.jpg`);
@@ -35,7 +36,7 @@ export const products: Product[] = [
     slug: "private-anniversary-dinner",
     path: "/private-anniversary-dinner/",
     packageId: "private-anniversary-dinner",
-    metaTitle: "Private Anniversary Dinner in Cabo | Chef, Flowers & Candles | Cabo Surprise",
+    metaTitle: "Private Anniversary Dinner in Cabo | Cabo Surprise",
     metaDescription:
       "A private three-course anniversary dinner in Los Cabos with a private area, floral decoration, candles, service and coordination. For 2 to 15 guests, from $790 USD.",
     keywords: ["private anniversary dinner cabo", "private chef dinner los cabos", "romantic dinner cabo san lucas"],
@@ -103,7 +104,7 @@ export const products: Product[] = [
     slug: "ranch-wedding-reception",
     path: "/ranch-wedding-reception/",
     packageId: "ranch-wedding-reception",
-    metaTitle: "Exclusive Ranch Wedding Reception in Los Cabos | Rancho McCoy | Cabo Surprise",
+    metaTitle: "Ranch Wedding Venue in Los Cabos | Rancho McCoy",
     metaDescription:
       "Host your wedding reception with exclusive use of Rancho McCoy in Cabo San Lucas for 6 hours: furniture, decoration, dinner, DJ, lighting and service. Up to 180 guests.",
     keywords: ["ranch wedding reception cabo", "rustic wedding venue cabo san lucas", "los cabos ranch wedding venue"],
@@ -143,7 +144,7 @@ export const products: Product[] = [
     slug: "ranch-cabin-stay",
     path: "/ranch-cabin-stay/",
     packageId: "ranch-cabin-stay",
-    metaTitle: "Private Ranch Cabin Stay in Cabo San Lucas | Rancho McCoy | Cabo Surprise",
+    metaTitle: "Private Ranch Cabins near Cabo San Lucas | Rancho McCoy",
     metaDescription:
       "Two private cabins at Rancho McCoy in Cabo San Lucas for up to 4 guests, with access to permitted areas of the ranch. $425 USD per night.",
     keywords: ["rancho mccoy cabins", "ranch stay cabo san lucas", "private cabin cabo"],
@@ -198,10 +199,10 @@ export const products: Product[] = [
     slug: "bachelorette-ranch-party",
     path: "/bachelorette-ranch-party/",
     packageId: "bachelorette-ranch-party",
-    metaTitle: "Cabo Bachelorette Ranch Party | Private Ranch Space | Cabo Surprise",
+    metaTitle: "Bachelorette Ranch Party in Cabo | Cabo Surprise",
     metaDescription:
       "A private bachelorette party at the ranch in Los Cabos: private space, DJ, bartender, service staff and a simple setup. Add themed decoration, drinks, horses, photography and catering.",
-    keywords: ["cabo bachelorette ranch party", "bachelorette party cabo san lucas", "private bachelorette cabo"],
+    keywords: ["cabo bachelorette ranch party", "bachelorette party venue cabo", "private ranch party cabo"],
     h1: "Cabo bachelorette ranch party.",
     intro:
       "A private ranch space for your crew, with a DJ, a bartender, service staff and a simple setup. The price depends on your group size, from $1,490 USD for up to 5 guests.",
@@ -229,6 +230,7 @@ export const products: Product[] = [
     faqExtra: [{ q: "Is the price per person?", a: "No. The price is per group: $1,490 USD up to 5 guests, $1,990 USD for 6 to 10, $2,790 USD for 11 to 20 and $3,800 USD for 21 to 30. Larger groups are quoted by our team." }],
     galleryTitle: "Celebrations at the ranch",
     gallery: gal("bachelorette-ranch-party"),
+    related: { href: "/bachelorette/", text: "Only need your villa or hotel room decorated? See our bachelorette decor." },
     og: "og-bachelorette-ranch-party.jpg",
     showMap: true,
   },

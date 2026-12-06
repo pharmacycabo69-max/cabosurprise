@@ -14,7 +14,7 @@ import { site, steps, venueLocation } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Private Experiences & Ranch Weddings in Los Cabos | Cabo Surprise",
+  title: "Cabo Surprise | Ranch Weddings & Private Experiences",
   description:
     "Private experiences and exclusive celebrations in Los Cabos: ranch weddings, chef-led dinners, horseback experiences and more, designed around you.",
   path: "/",

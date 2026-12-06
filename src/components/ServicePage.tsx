@@ -44,6 +44,7 @@ export default function ServicePage({ s }: { s: Service }) {
             ))}
           </div>
           {s.note && <p className="mt-6 rounded-sm bg-champagne/30 p-4 text-sm">{s.note}</p>}
+          {s.related && <p className="mt-4 text-sm"><a href={s.related.href} className="underline underline-offset-4">{s.related.text}</a></p>}
         </section>
       )}
 
