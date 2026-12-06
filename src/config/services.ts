@@ -17,6 +17,7 @@ export type Service = {
   gallery: string[];
   og: string;
   note?: string;
+  related?: { href: string; text: string };
 };
 
 export const services: Record<Service["slug"], Service> = {
@@ -46,7 +47,7 @@ export const services: Record<Service["slug"], Service> = {
     metaTitle: "Bachelorette Decor in Cabo San Lucas | Cabo Surprise",
     metaDescription:
       "Bachelorette decor in Cabo: room setup and bride-to-be styling at your villa or hotel in Los Cabos, ready when your group arrives. From $390 USD.",
-    keywords: ["bachelorette cabo decor", "cabo bachelorette party setup", "girls trip cabo decor"],
+    keywords: ["bachelorette cabo decor", "cabo bachelorette room decoration", "girls trip cabo decor"],
     h1: "Bachelorette decor in Cabo.",
     intro:
       "Pink, loud and unforgettable. We style your villa or hotel room for the bride-to-be and her crew before the group arrives.",
@@ -60,14 +61,15 @@ export const services: Record<Service["slug"], Service> = {
     gallery: ["bachelorette/gallery-1.jpg", "bachelorette/gallery-2.jpg", "bachelorette/gallery-3.jpg", "bachelorette/gallery-4.jpg"],
     og: "og-bachelorette.jpg",
     note: "Optional add-on: next-morning recovery IV, available on request.",
+    related: { href: "/bachelorette-ranch-party/", text: "Want a private venue for the party itself? See our bachelorette ranch party." },
   },
   honeymoon: {
     slug: "honeymoon",
     path: "/honeymoon/",
-    metaTitle: "Honeymoon & Anniversary Setups in Los Cabos | Cabo Surprise",
+    metaTitle: "Honeymoon & Anniversary Room Setups in Cabo | Cabo Surprise",
     metaDescription:
       "Honeymoon and anniversary setups in Los Cabos: rose petals, candles, champagne or a private chef dinner on your terrace. Packages from $340 USD.",
-    keywords: ["cabo honeymoon setup", "cabo room decoration", "anniversary dinner cabo"],
+    keywords: ["cabo honeymoon setup", "cabo room decoration", "honeymoon surprise los cabos"],
     h1: "Honeymoon & anniversary setups in Cabo.",
     intro:
       "Rose petals, candles and champagne, or a private chef dinner on your own terrace. We prepare the room or the table so you arrive to something special.",
@@ -80,6 +82,7 @@ export const services: Record<Service["slug"], Service> = {
     galleryTitle: "Romantic setups",
     gallery: ["honeymoon/gallery-1.jpg", "honeymoon/gallery-2.jpg", "honeymoon/gallery-3.jpg", "honeymoon/gallery-4.jpg"],
     og: "og-honeymoon.jpg",
+    related: { href: "/private-anniversary-dinner/", text: "Looking for a full private dinner with a chef? See our private anniversary dinner." },
   },
   packages: {
     slug: "packages",

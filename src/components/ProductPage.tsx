@@ -45,6 +45,7 @@ export default function ProductPage({ product: p }: { product: Product }) {
         <div className="grid gap-y-10 lg:grid-cols-[1.3fr_1fr] lg:gap-x-16">
           <Reveal className="lg:col-start-1 lg:row-start-1">
             <p className="max-w-2xl font-serif text-[1.3rem] font-light leading-snug md:text-4xl md:leading-[1.2]">{p.intro}</p>
+            {p.related && <p className="mt-4 text-sm"><a href={p.related.href} className="underline underline-offset-4">{p.related.text}</a></p>}
           </Reveal>
 
           <Reveal delay={0.05} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
