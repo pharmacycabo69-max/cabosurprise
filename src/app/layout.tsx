@@ -4,6 +4,7 @@ import "./globals.css";
 import Analytics from "@/components/Analytics";
 import StickyNav from "@/components/StickyNav";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import FaqBot from "@/components/FaqBot";
 import { site } from "@/config/site";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StickyNav />
         {children}
         <FloatingWhatsApp />
+        <FaqBot />
         <Analytics />
       </body>
     </html>
