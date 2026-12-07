@@ -46,3 +46,6 @@ In Stripe > Developers > Webhooks add the endpoint `https://www.cabosurprise.com
 
 ### Email (Resend)
 Before charging, the booking is emailed to `NOTIFY_EMAIL`. When Stripe confirms the payment, `onDepositPaid` (`src/lib/deposits.ts`) emails you and the customer; failed payments and refunds email you. Set `RESEND_API_KEY`, `NOTIFY_FROM` (an address on a domain verified in Resend) and `NOTIFY_EMAIL` in Vercel. Without `RESEND_API_KEY` online payment is switched off.
+
+### FAQ → WhatsApp widget
+`public/faqbot.v1.js` is built from the shared template in `business-core-ai/components/faq-whatsapp-widget` (`node build.mjs cabosurprise`). It is loaded by `src/components/FaqBot.tsx`, sends no data anywhere and is hidden on `/deposit/`. When you change its content, rebuild it under a new file name (`faqbot.v2.js`) and update the component.
