@@ -10,8 +10,8 @@ import DepositLink from "./DepositLink";
 import WhatsAppLink from "./WhatsAppLink";
 import MobileFold from "./MobileFold";
 import LocationMap from "./LocationMap";
-import { faqsFor, featuredPackages, policy, serviceSteps } from "@/config/site";
-import { payableItems } from "@/config/payments";
+import { faqsFor, featuredPackages, policy, refundPromise, serviceSteps } from "@/config/site";
+import { payCta, payableItems } from "@/config/payments";
 import type { Product } from "@/config/products";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -30,7 +30,10 @@ export default function ProductPage({ product: p }: { product: Product }) {
   const transportMessage = `Hi, I'd like to add private transportation to ${pkg.name} in Cabo. Pickup: [hotel, villa or residence], passengers: [number].`;
   const policies = [
     "Prices are published in USD.",
-    `A ${percent}% deposit starts your booking. We then confirm availability and your final price, and send your confirmation with the total.`,
+    pay.full
+      ? "You pay the package price when you book, with an optional tip for the team. We then confirm every detail with you on WhatsApp."
+      : `A ${percent}% deposit holds your date. We then confirm availability and your final price, and send your confirmation with the balance.`,
+    refundPromise,
     `Cancel more than ${policy.refundDays} days before your date and your payment is refunded.`,
     "All services are subject to availability.",
     "Packages are customized to your needs. Destination rates may apply, and are confirmed in your custom quote.",
@@ -55,12 +58,14 @@ export default function ProductPage({ product: p }: { product: Product }) {
               <p className="mt-1 text-sm text-ink/60">{pkg.unit}</p>
               <div className="mt-6 space-y-3">
                 <DepositLink item={pkg.id} className="btn-primary w-full">
-                  {pay.payOnline ? (pay.stay ? "Pay deposit" : `Pay deposit${pay.variants ? " from" : ""} ${usd(pay.deposit)}`) : "Request a Custom Quote"}
+                  {pay.payOnline ? payCta(pay) : "Request a Custom Quote"}
                 </DepositLink>
                 <WhatsAppLink message={p.message} label={`${p.slug}_offer`} packageName={pkg.name} className="btn-ghost w-full">Ask on WhatsApp</WhatsAppLink>
               </div>
               <p className="mt-4 text-xs text-ink/55">
-                {pay.payOnline ? "Pay your deposit to start your booking. We then confirm availability and your final price." : "We confirm availability and your custom quote on WhatsApp."}
+                {pay.payOnline
+                  ? `${pay.full ? "Book and pay in a minute. We then confirm every detail with you on WhatsApp." : "Pay your deposit to hold your date. We then confirm availability and your final price."} ${refundPromise}`
+                  : "We confirm availability and your custom quote on WhatsApp."}
               </p>
             </aside>
           </Reveal>

@@ -22,9 +22,9 @@ export default function Page() {
         {
           h: "What we collect",
           p: [
-            "This website has no accounts, forms or checkout. We do not collect information from you directly on the site.",
+            "This website has no accounts. When you book and pay on the site, you give us your name, email, date, number of guests, the package and, optionally, your hotel or villa. We receive them by email to prepare your booking.",
             "When you message us on WhatsApp we receive your phone number, the name on your profile, and what you tell us: the occasion, date, hotel or villa name, reservation name, guest preferences and any photos or notes you send.",
-            "If you pay a deposit on our site, you enter your name, email, event date and card details on a page hosted by Stripe. Stripe processes the payment and sends us the payment confirmation, your name, email and the event details you entered. We never see or store your card number.",
+            "You then pay on a page hosted by Stripe. We send Stripe only a booking reference, the service, the date and the amounts, never your name, phone or hotel. Stripe processes the payment and sends us the confirmation and the email and billing name you enter on its page. We never see or store your card number.",
             "The site also uses the Google tag and the Meta Pixel to measure advertising. They collect standard technical data such as pages viewed, clicks on our WhatsApp, Instagram and package buttons, device and browser type, approximate location and the ad campaign that brought you here (UTM parameters).",
           ],
         },

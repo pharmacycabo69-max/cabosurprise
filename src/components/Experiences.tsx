@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { featuredPackages, type Pkg } from "@/config/site";
-import { payableItems } from "@/config/payments";
+import { payCta, payableItems } from "@/config/payments";
 import { trackPackage } from "@/lib/whatsapp";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
@@ -19,9 +19,8 @@ function Chapter({ p, i, total }: { p: Pkg; i: number; total: number }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]); // slow parallax
   const pay = payableItems.find((x) => x.id === p.id);
-  const deposit = pay?.stay ? undefined : pay?.deposit; // per-night stays: the deposit depends on the nights chosen
   const right = i % 2 === 1;
-  const cta = p.payOnline === false ? "Request a custom quote" : p.quoted ? "Get quote & pay deposit" : `Pay deposit${deposit ? `${p.variants ? " from" : ""} $${deposit.toLocaleString("en-US")}` : ""}`;
+  const cta = p.payOnline === false ? "Request a custom quote" : p.quoted ? "Get quote & pay deposit" : pay ? payCta(pay) : "Book now";
 
   return (
     <section ref={ref} id={p.id} data-chapter={i} className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink text-white">

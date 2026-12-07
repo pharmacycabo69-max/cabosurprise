@@ -7,7 +7,7 @@ import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import DepositLink from "@/components/DepositLink";
-import { payableItems } from "@/config/payments";
+import { payCta, payableItems } from "@/config/payments";
 import Gallery from "@/components/Gallery";
 import { proposalAddOns, proposalFaqs, proposals, secretSteps, serviceSteps } from "@/config/site";
 import { proposalGallery } from "@/config/services";
@@ -76,7 +76,7 @@ export default function ProposalsPage() {
                   </div>
                   <div className="mt-7 flex flex-wrap gap-3">
                     <DepositLink item={`proposal-${p.id}`} className="btn-primary">
-                      Pay deposit ${payableItems.find((x) => x.id === `proposal-${p.id}`)?.deposit.toLocaleString("en-US")}
+                      {payCta(payableItems.find((x) => x.id === `proposal-${p.id}`)!)}
                     </DepositLink>
                     <WhatsAppLink
                       label={`proposal_${p.id}`}

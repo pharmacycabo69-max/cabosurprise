@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   const p = res.plan;
   return NextResponse.json({
     quoted: p.quoted,
+    full: p.full,
     guests: p.guests,
     nights: p.nights,
     depositUsd: p.usdCents / 100,

@@ -10,8 +10,14 @@ const SANS = "Helvetica,Arial,sans-serif";
 export type DepositMail = {
   name: string;
   email: string;
-  /** What Stripe actually charged. */
+  /** What Stripe actually charged (tip included). */
   paid: number;
+  /** Tip inside `paid`, USD. */
+  tip?: number;
+  /** Paid in full at booking: no balance. */
+  full?: boolean;
+  /** Booking reference (CS-...). The full booking reached the team by email under it before the charge. */
+  ref?: string;
   currency: string;
   service: string;
   /** yyyy-mm-dd, the event date or the check-in. */
@@ -48,7 +54,7 @@ const minusDays = (iso: string, days: number) => {
 
 /** Balance after the deposit, and when it is due. null when the item has no package price. */
 export function balanceOf(d: DepositMail, today = new Date().toISOString().slice(0, 10)) {
-  if (!d.packageUsd) return null;
+  if (!d.packageUsd || d.full) return null;
   const amount = Math.max(d.packageUsd - d.paid, 0);
   const dueIso = minusDays(d.date, d.balanceDays);
   const due = !dueIso || dueIso <= today ? "with your booking confirmation" : longDate(dueIso);
@@ -90,7 +96,8 @@ function layout(preheader: string, inner: string) {
 export function customerEmail(d: DepositMail) {
   const first = d.name.split(" ")[0];
   const bal = balanceOf(d);
-  const wa = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent("Hi, I just paid my deposit. Here are the details: [hotel or villa, guest name, preferences].")}`;
+  const word = d.full ? "payment" : "deposit";
+  const wa = `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(`Hi, I just paid my booking${d.ref ? ` ${d.ref}` : ""}. Here are the details: [hotel or villa, guest name, preferences].`)}`;
 
   const summary: [string, string][] = [["Experience", `<strong>${esc(d.service)}</strong>`], [d.endDate ? "Stay" : "Date", esc(when(d))]];
   if (d.guests) summary.push(["Guests", String(d.guests)]);
@@ -102,20 +109,28 @@ export function customerEmail(d: DepositMail) {
     payment.push(["Package price", esc(money(d.packageUsd, d.currency))]);
     payment.push(["Deposit paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
     payment.push(["Balance", `<strong>${esc(money(bal.amount, d.currency))}</strong>`]);
+  } else if (d.full) {
+    if (d.tip) payment.push(["Tip for the team", esc(money(d.tip, d.currency))]);
+    payment.push(["Total paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
   } else {
     payment.push(["Deposit paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
   }
+  if (d.ref) summary.unshift(["Booking", esc(d.ref)]);
 
-  const next = [
+  const next = d.full ? [
+    "We confirm the details of your experience with you on WhatsApp.",
+    "Add-ons or transportation you requested are quoted separately.",
+    "If we cannot provide your experience, we refund 100% of your payment.",
+  ] : [
     "We confirm availability and your final price.",
     "You receive your booking confirmation with the total.",
     bal ? (bal.soon ? "You pay the balance as set out in your confirmation." : `You pay the balance by <strong>${esc(bal.due)}</strong>, ${d.balanceDays} days before your date.`) : "We set out the balance and its due date in your confirmation.",
   ];
 
   const html = layout(
-    `We received your ${money(d.paid, d.currency)} deposit for ${d.service}.`,
-    `${eyebrow("Deposit received")}
-${h1(`Thank you${first ? `, ${esc(first)}` : ""}.<br><em style="font-weight:300;color:${C.bronze}">We received your deposit.</em>`)}
+    `We received your ${money(d.paid, d.currency)} ${word} for ${d.service}.`,
+    `${eyebrow(d.full ? "Booking paid" : "Deposit received")}
+${h1(`Thank you${first ? `, ${esc(first)}` : ""}.<br><em style="font-weight:300;color:${C.bronze}">We received your ${word}.</em>`)}
 ${p("This is your summary. Stripe also emails you a separate receipt.")}
 ${table(summary)}
 ${box(
@@ -129,11 +144,12 @@ ${box(
     .join("")}</table>
 ${p("To speed things up, send us the hotel or villa, the guest of honor and any preferences on WhatsApp.")}
 <p style="margin:22px 0 28px">${button(wa, "Send details on WhatsApp")}</p>
-<div style="border-top:1px solid ${C.line};padding-top:18px">${small(`<strong style="color:${C.ink}">Cancellation.</strong> Cancel more than ${policy.refundDays} days before your date and your payment is refunded. Questions? Reply to this email or message us on WhatsApp.`)}</div>`,
+<div style="border-top:1px solid ${C.line};padding-top:18px">${small(`<strong style="color:${C.ink}">Cancellation.</strong> If we cannot provide your experience, we refund 100%. Cancel more than ${policy.refundDays} days before your date and your payment is refunded. Questions? Reply to this email or message us on WhatsApp.`)}</div>`,
   );
 
   const text = [
-    `Thank you${first ? `, ${first}` : ""}. We received your deposit.`,
+    `Thank you${first ? `, ${first}` : ""}. We received your ${word}.`,
+    d.ref ? `Booking: ${d.ref}` : "",
     "",
     `Experience: ${d.service}`,
     `${d.endDate ? "Stay" : "Date"}: ${when(d)}`,
@@ -142,7 +158,8 @@ ${p("To speed things up, send us the hotel or villa, the guest of honor and any 
     d.transport ? "Transportation: requested" : "",
     "",
     bal && d.packageUsd ? `Package price: ${money(d.packageUsd, d.currency)}` : "",
-    `Deposit paid: ${money(d.paid, d.currency)}`,
+    d.full && d.tip ? `Tip for the team: ${money(d.tip, d.currency)}` : "",
+    `${d.full ? "Total paid" : "Deposit paid"}: ${money(d.paid, d.currency)}`,
     bal ? `Balance: ${money(bal.amount, d.currency)}, due ${bal.soon ? "as set out in your confirmation" : `${bal.due} (${d.balanceDays} days before your date)`}` : "",
     "The final price is confirmed in your booking confirmation. Add-ons and transportation are quoted separately.",
     "",
@@ -151,7 +168,7 @@ ${p("To speed things up, send us the hotel or villa, the guest of honor and any 
     "",
     `Send us your details on WhatsApp: ${wa}`,
     "",
-    `Cancellation: cancel more than ${policy.refundDays} days before your date and your payment is refunded.`,
+    `Cancellation: if we cannot provide your experience, we refund 100%. Cancel more than ${policy.refundDays} days before your date and your payment is refunded.`,
     `${site.name} · ${site.phoneDisplay}`,
   ]
     .filter((l, i, a) => l !== "" || a[i - 1] !== "")
@@ -160,14 +177,15 @@ ${p("To speed things up, send us the hotel or villa, the guest of honor and any 
   return { html, text };
 }
 
-const KNOWN = new Set(["service", "event_date", "check_out", "nights", "guests", "package_price_usd", "deposit_percent", "balance_days", "addons", "transport", "venue", "customer_name"]);
+const KNOWN = new Set(["site", "ref", "pay", "tip_usd", "service", "event_date", "check_out", "nights", "guests", "package_price_usd", "deposit_percent", "balance_days", "addons", "transport", "venue", "customer_name"]);
 
 export function ownerEmail(d: DepositMail) {
   const bal = balanceOf(d);
   const who = d.name || d.email;
 
   const rows: [string, string][] = [
-    ["Customer", esc(who)],
+    ...(d.ref ? ([["Booking", `<strong>${esc(d.ref)}</strong>`]] as [string, string][]) : []),
+    ["Customer", esc(who || "See the booking email with the same reference")],
     ["Email", `<a href="mailto:${esc(d.email)}" style="color:${C.ink}">${esc(d.email)}</a>`],
     ["Experience", `<strong>${esc(d.service)}</strong>`],
     [d.endDate ? "Stay" : "Date", esc(when(d))],
@@ -183,6 +201,9 @@ export function ownerEmail(d: DepositMail) {
     pay.push(["Deposit paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
     pay.push(["Balance", `<strong>${esc(money(bal.amount, d.currency))}</strong>`]);
     pay.push(["Balance due", esc(bal.soon ? "Date is close: collect with the confirmation" : bal.due)]);
+  } else if (d.full) {
+    pay.push(["Tip", esc(money(d.tip ?? 0, d.currency))]);
+    pay.push(["Total paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
   } else {
     pay.push(["Deposit paid", `<strong>${esc(money(d.paid, d.currency))}</strong>`]);
   }
@@ -191,7 +212,7 @@ export function ownerEmail(d: DepositMail) {
 
   const html = layout(
     `${money(d.paid, d.currency)} from ${who} for ${d.service}.`,
-    `${eyebrow("New deposit")}
+    `${eyebrow(d.full ? "Payment received" : "New deposit")}
 ${h1(`${esc(money(d.paid, d.currency))} from ${esc(who)}`)}
 ${p("Reply to this email to write to the customer directly.", `color:${C.muted}`)}
 ${table(rows)}
@@ -202,7 +223,8 @@ ${other.length ? `<p style="margin:0 0 6px;font-family:${SANS};font-size:11px;fo
   );
 
   const text = [
-    `New deposit: ${money(d.paid, d.currency)} from ${who} (${d.email})`,
+    `${d.full ? "Payment received" : "New deposit"}${d.ref ? ` ${d.ref}` : ""}: ${money(d.paid, d.currency)} from ${who} (${d.email})`,
+    d.full && d.tip ? `Tip included: ${money(d.tip, d.currency)}` : "",
     `Experience: ${d.service}`,
     `${d.endDate ? "Stay" : "Date"}: ${when(d)}`,
     d.guests ? `Guests: ${d.guests}` : "",

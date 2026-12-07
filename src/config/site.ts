@@ -14,12 +14,23 @@ export const site = {
 
 // Policy numbers shown on /terms/ and in the FAQs. Edit here to change them everywhere.
 export const policy = {
-  depositPercent: 50,
+  /** 100 = paid in full when booking (owner, 2026-12-07). Weddings override it with a deposit on the package. */
+  depositPercent: 100,
   /** Cancel more than this many days before the date and the amount paid is refunded. */
   refundDays: 2,
   /** The balance is due this many days before the date (weddings override it on the package). */
   balanceDays: 7,
 };
+
+/**
+ * Who charges, shown before paying (Mexican consumer law, LFPC art. 76 BIS): trade name and business address only,
+ * never a personal name or tax data. Live charges are blocked while it is empty.
+ */
+// Address from the Google Maps listing "Rancho Mc Coy | Cabo Wedding & Event Venue" (owner, 2026-12-07).
+export const merchantNotice = "Cabo Surprise · Rancho McCoy, Camino Privado, C.P. 23456, Cabo San Lucas, B.C.S., Mexico";
+
+/** Shown wherever the visitor can pay. */
+export const refundPromise = "If we cannot provide your experience, we refund 100% of your payment.";
 
 // Rancho McCoy, from the Google Maps listing "Rancho Mc Coy | Cabo Wedding & Event Venue".
 export const venueLocation = {
@@ -158,7 +169,6 @@ export const featuredPackages: Pkg[] = [
     from: 790,
     tiers: [{ upTo: 2, price: 790 }, { upTo: 5, price: 1790 }, { upTo: 8, price: 2790 }, { upTo: 12, price: 3790 }, { upTo: 15, price: 4490 }],
     unit: "per experience",
-    depositPercent: 50,
     payOnline: true,
     party: { question: "How many guests?", label: "Number of guests", min: 2, max: 15, start: 2, quick: [2, 4, 6, 10, 15] },
     addons: [
@@ -184,7 +194,6 @@ export const featuredPackages: Pkg[] = [
       { id: "signature", name: "Signature", price: 1450, popular: true, includes: ["1.5-hour private session", "60 professional photos", "Two horses"] },
       { id: "premium", name: "Premium", price: 1950, includes: ["2-hour session with sunset light", "100 professional photos", "Two horses", "Short vertical video for social media"] },
     ],
-    depositPercent: 50,
     payOnline: true,
     party: { question: "How many people will be in the session?", label: "People in the session", min: 1, max: 2, start: 2, quick: [1, 2] },
     addons: [
@@ -228,7 +237,6 @@ export const featuredPackages: Pkg[] = [
     includes: ["Two private cabins", "Up to 4 guests in total, 2 per cabin", "Access to permitted ranch areas"],
     from: 425,
     unit: "per night",
-    depositPercent: 50,
     stay: true,
     payOnline: true,
     party: { question: "How many guests?", label: "Number of guests", min: 1, max: 4, start: 2, quick: [1, 2, 3, 4] },
@@ -249,7 +257,6 @@ export const featuredPackages: Pkg[] = [
     includes: ["Up to 4 participants", "Four horses", "Guide and coordination"],
     from: 1600,
     unit: "per experience",
-    depositPercent: 50,
     payOnline: true,
     party: { question: "How many participants?", label: "Participants", min: 1, max: 4, start: 2, quick: [1, 2, 3, 4] },
     addons: [
@@ -268,7 +275,6 @@ export const featuredPackages: Pkg[] = [
     from: 1490,
     tiers: [{ upTo: 5, price: 1490 }, { upTo: 10, price: 1990 }, { upTo: 20, price: 2790 }, { upTo: 30, price: 3800 }],
     unit: "per group",
-    depositPercent: 50,
     payOnline: true,
     party: { question: "How many guests?", label: "Number of guests", min: 1, max: 30, start: 5, quick: [5, 10, 15, 20, 30] },
     addons: [
@@ -391,8 +397,11 @@ export const faqsFor = (depositPercent: number) => [
     a: "Where it applies, yes. We coordinate with your hotel, villa or residence so everything is ready. Share the name of the property and your dates. Some properties require approval, and we help arrange it.",
   },
   {
-    q: "How do the deposit and payment work?",
-    a: `A ${depositPercent}% deposit starts your booking. We then confirm availability and your final price, and send your booking confirmation with the total. If you cancel more than ${policy.refundDays} days before your date, your payment is refunded.`,
+    q: "How does payment work?",
+    a:
+      depositPercent >= 100
+        ? `You pay the package price in full when you book, with an optional tip for the team. We then confirm the details with you on WhatsApp. If we cannot provide your experience, we refund 100%. If you cancel more than ${policy.refundDays} days before your date, your payment is refunded.`
+        : `A ${depositPercent}% deposit holds your date. We then confirm availability and your final price, and send your booking confirmation with the balance. If we cannot provide your experience, we refund 100%. If you cancel more than ${policy.refundDays} days before your date, your payment is refunded.`,
   },
   {
     q: "What if the weather changes?",

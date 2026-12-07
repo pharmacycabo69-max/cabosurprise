@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { payableItems } from "@/config/payments";
+import { DEFAULT_TIP_PCT, payableItems } from "@/config/payments";
 import { MAX_GUESTS } from "@/lib/quote";
 import Calendar from "./Calendar";
 import WhatsAppLink from "./WhatsAppLink";
+import PayNotice from "./PayNotice";
+import TipPicker, { tipUsd, type Tip } from "./TipPicker";
 
 const input = "w-full rounded-sm border border-ink/20 bg-white px-4 py-3 outline-none focus:border-terracotta";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -35,6 +37,7 @@ const pretty = (s: string) => {
 
 type Estimate = {
   quoted: boolean;
+  full: boolean;
   depositUsd: number;
   packageUsd?: number;
   lines?: { label: string; mxn: number }[];
@@ -59,6 +62,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
   const variant = variants.find((v) => v.id === variantId);
   const [est, setEst] = useState<Estimate | null>(null);
   const [estError, setEstError] = useState("");
+  const [tip, setTip] = useState<Tip>({ pct: String(DEFAULT_TIP_PCT), other: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const min = tomorrow();
@@ -127,6 +131,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
         body: JSON.stringify({
           item, date, endDate: stay ? endDate : undefined, guests, tier: tier || undefined, variant: variantId || undefined, transport, addons: picked,
           name: f.get("name"), email: f.get("email"), venue: f.get("venue"), company: f.get("company"),
+          tip: est?.full ? tip.pct : undefined, tipUsd: est?.full && tip.pct === "other" ? tip.other : undefined, page: window.location.pathname,
           terms: f.get("terms") === "on",
         }),
       });
@@ -141,6 +146,10 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
 
   const slide = { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, transition: { duration: 0.2 } };
   const depositNow = est ? est.depositUsd : it.deposit;
+  const full = est ? est.full : it.full;
+  const tipNow = full ? tipUsd(depositNow, tip) : 0;
+  const payNow = depositNow + tipNow;
+  const fmt = (n: number) => money(n, n % 1 ? 2 : 0);
   const when = stay ? (datesReady ? `from ${pretty(date)} to ${pretty(endDate)} (${nights} ${nights === 1 ? "night" : "nights"})` : "for [dates]") : `on ${date ? pretty(date) : "[date]"}`;
   const extras = [
     transport ? "private transportation from my hotel, villa or residence" : "",
@@ -174,7 +183,9 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
             ) : (
               !quoted && step < 3 && (
                 <p className="mt-1 text-sm text-ink/65">
-                  {it.tiers || it.variants ? `From $${it.from.toLocaleString("en-US")} USD${it.unit ? ` · ${it.unit}` : ""} · ${it.depositPercent}% deposit` : `Deposit today $${it.deposit.toLocaleString("en-US")} USD (${it.depositPercent}%)`}
+                  {it.tiers || it.variants
+                    ? `From $${it.from.toLocaleString("en-US")} USD${it.unit ? ` · ${it.unit}` : ""}${it.full ? " · pay when you book" : ` · ${it.depositPercent}% deposit`}`
+                    : it.full ? `$${it.deposit.toLocaleString("en-US")} USD · pay when you book` : `Deposit today $${it.deposit.toLocaleString("en-US")} USD (${it.depositPercent}%)`}
                 </p>
               )
             )}
@@ -208,7 +219,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   : date ? pretty(date) : "Select the day of your event"}
               </p>
               <button type="button" disabled={!datesReady} onClick={() => setStep(2)} className="btn-primary mt-3 w-full disabled:opacity-40">Continue</button>
-              <p className="mt-3 text-center text-xs text-ink/50">{quoteMode ? `We confirm availability for your ${stay ? "dates" : "date"} on WhatsApp.` : "We confirm availability after your deposit."}</p>
+              <p className="mt-3 text-center text-xs text-ink/50">{quoteMode ? `We confirm availability for your ${stay ? "dates" : "date"} on WhatsApp.` : it.full ? "We confirm every detail with you on WhatsApp after you book." : "We confirm availability after your deposit."}</p>
               {onBack && <button type="button" onClick={onBack} className="mt-3 w-full text-center text-sm text-ink/60 hover:text-ink">← Choose another experience</button>}
             </motion.div>
           )}
@@ -276,7 +287,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   </summary>
                   <div className="px-4 pb-4">
                     <p className="text-xs text-ink/55">
-                      Quoted separately and confirmed on WhatsApp.{!quoteMode ? " They do not change today's deposit." : ""}
+                      Quoted separately and confirmed on WhatsApp.{!quoteMode ? ` They do not change today's ${it.full ? "payment" : "deposit"}.` : ""}
                     </p>
                     <div className="mt-3 space-y-2">
                       {addons.map((a) => {
@@ -392,23 +403,42 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                     <span className="shrink-0 font-serif text-lg text-ink">${money(est.packageUsd, 0)} USD</span>
                   </div>
                 ) : (
-                  <p className="mt-3 text-ink/70">Starting price from ${it.from.toLocaleString("en-US")} USD{stay ? " per night" : ""}. Your final price for {guests} {noun} is confirmed after your deposit.</p>
+                  <p className="mt-3 text-ink/70">
+                    {full
+                      ? stay ? `${nights} ${nights === 1 ? "night" : "nights"} at $${it.from.toLocaleString("en-US")} USD per night.` : `Package price $${it.from.toLocaleString("en-US")} USD.`
+                      : `Starting price from $${it.from.toLocaleString("en-US")} USD${stay ? " per night" : ""}. Your final price for ${guests} ${noun} is confirmed after your deposit.`}
+                  </p>
                 )}
                 {pickedNames.length > 0 && (
-                  <p className="mt-3 text-xs text-ink/60">Add-ons requested: {pickedNames.join(", ")}. Quoted separately, not part of today&apos;s deposit.</p>
+                  <p className="mt-3 text-xs text-ink/60">Add-ons requested: {pickedNames.join(", ")}. Quoted separately, not part of today&apos;s {full ? "payment" : "deposit"}.</p>
+                )}
+                {est && full && tipNow > 0 && (
+                  <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3 text-ink/75"><span>Tip for the team</span><span>${fmt(tipNow)} USD</span></div>
                 )}
                 {est && (
                   <div className="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3 text-terracotta">
-                    <span>Deposit today ({it.depositPercent}%)</span>
-                    <span className="text-right font-serif text-2xl">${money(depositNow, depositNow % 1 ? 2 : 0)} USD</span>
+                    <span>{full ? "Total today" : `Deposit today (${it.depositPercent}%)`}</span>
+                    <span className="text-right font-serif text-2xl">${fmt(payNow)} USD</span>
                   </div>
                 )}
               </div>
 
+              {est && full && <TipPicker value={tip} onChange={setTip} priceUsd={depositNow} />}
+
               <ol className="space-y-1.5 rounded-sm border border-ink/12 px-4 py-3 text-sm text-ink/70">
-                <li><span className="font-medium text-ink">1. Pay your deposit</span> to start your booking.</li>
-                <li><span className="font-medium text-ink">2. We confirm</span> availability and your final price.</li>
-                <li><span className="font-medium text-ink">3. You receive</span> your booking confirmation with the total.</li>
+                {full ? (
+                  <>
+                    <li><span className="font-medium text-ink">1. Book and pay</span> by card in a minute.</li>
+                    <li><span className="font-medium text-ink">2. We confirm</span> every detail with you on WhatsApp.</li>
+                    <li><span className="font-medium text-ink">3. If we cannot</span> provide your experience, we refund 100%.</li>
+                  </>
+                ) : (
+                  <>
+                    <li><span className="font-medium text-ink">1. Pay your deposit</span> to hold your date.</li>
+                    <li><span className="font-medium text-ink">2. We confirm</span> availability and your final price.</li>
+                    <li><span className="font-medium text-ink">3. You receive</span> your booking confirmation with the balance. If we cannot host you, we refund 100%.</li>
+                  </>
+                )}
               </ol>
 
               <label className="block">
@@ -430,14 +460,11 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
               </label>
               {error && <p role="alert" className="rounded-sm bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               <button type="submit" disabled={busy || !est} className="btn-primary w-full disabled:opacity-50">
-                {busy ? "Redirecting to secure payment…" : est ? `Pay deposit $${money(depositNow, depositNow % 1 ? 2 : 0)}` : "Preparing your quote…"}
+                {busy ? "Redirecting to secure payment…" : est ? `${full ? "Book & pay" : "Pay deposit"} $${fmt(payNow)}` : "Preparing your quote…"}
               </button>
-              <p className="text-center text-sm text-ink/60">
-                Prefer a custom quote first?{" "}
-                <WhatsAppLink message={waMessage} label={`quote_request_${it.id}`} packageName={it.name} className="text-terracotta underline">Send this on WhatsApp</WhatsAppLink>
-              </p>
+              <WhatsAppLink message={waMessage} label={`quote_request_${it.id}`} packageName={it.name} className="btn-ghost w-full">Questions? Ask us on WhatsApp</WhatsAppLink>
               <button type="button" onClick={() => setStep(2)} className="w-full text-center text-sm text-ink/60 hover:text-ink">← Back</button>
-              <p className="text-center text-xs text-ink/50">Secure card payment by Stripe. We never see your card details.</p>
+              <PayNotice />
             </motion.form>
           )}
         </AnimatePresence>
