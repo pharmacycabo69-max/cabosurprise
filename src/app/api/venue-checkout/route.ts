@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
 import { site } from "@/config/site";
 import { computeQuote, DEPOSIT_PERCENT, mxn, parseSelection } from "@/lib/quote";
+import { createCheckout, emailTeamBooking, newRef, payMode } from "@/lib/booking";
 
 export const runtime = "nodejs";
 
-const clean = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "");
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const key = process.env.STRIPE_SECRET_KEY;
   const rate = Number(process.env.MXN_PER_USD);
-  if (!key || !Number.isFinite(rate) || rate <= 0) {
+  if (!payMode() || !Number.isFinite(rate) || rate <= 0) {
     return fail("Online payments are not available right now. Please message us on WhatsApp.", 503);
   }
 
@@ -44,44 +43,50 @@ export async function POST(req: Request) {
   const metadata = {
     service: "Rancho McCoy venue booking",
     event_date: date,
-    customer_name: name,
+    pay: "deposit",
     guests: String(sel.guests),
     rate_tier: sel.tier,
     total_mxn: (quote.total / 100).toFixed(2),
     deposit_mxn: (quote.deposit / 100).toFixed(2),
+    deposit_percent: String(DEPOSIT_PERCENT),
     mxn_per_usd: String(rate),
     items: summary,
   };
+  const ref = newRef();
 
+  // 1. Email the quote first. If the team does not get it, the customer is not charged.
+  const sent = await emailTeamBooking({
+    ref, service: metadata.service, full: false, chargeCents: usdCents, tipCents: 0, depositPercent: DEPOSIT_PERCENT, name, email,
+    details: [
+      ["Date", date],
+      ["Guests", String(sel.guests)],
+      ["Rate", sel.tier],
+      ["Quote total", mxn(quote.total)],
+      ["Deposit", `${mxn(quote.deposit)} at ${rate} MXN per USD`],
+      ["Items", quote.lines.map((l) => l.label).join("; ")],
+    ],
+  });
+  if (!sent) return fail("We could not register your booking. You have not been charged. Please try again or message us on WhatsApp.", 502);
+
+  // 2. Charge the deposit: reference, service and amounts only.
   try {
-    const stripe = new Stripe(key);
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      submit_type: "pay",
-      customer_email: email,
-      locale: "en",
-      custom_text: { submit: { message: "Your deposit is paid to Rancho McCoy. We will confirm your date on WhatsApp right after." } },
-      line_items: [
-        {
-          quantity: 1,
-          price_data: {
-            currency: "usd",
-            unit_amount: usdCents,
-            product_data: {
-              name: `Deposit (${DEPOSIT_PERCENT}%): Rancho McCoy event on ${date}`,
-              description: `${sel.guests} guests. Quote total ${mxn(quote.total)}, deposit ${mxn(quote.deposit)} at ${rate} MXN per USD.`,
-            },
-          },
-        },
-      ],
+    const url = await createCheckout({
+      ref,
+      base,
+      cancelPath: "/quote/",
+      service: {
+        name: `Deposit (${DEPOSIT_PERCENT}%): Rancho McCoy event on ${date}`,
+        description: `${sel.guests} guests. Quote total ${mxn(quote.total)}, deposit ${mxn(quote.deposit)} at ${rate} MXN per USD.`,
+        cents: usdCents,
+      },
+      tipCents: 0,
       metadata,
-      payment_intent_data: { description: `Rancho McCoy deposit (${date}, ${sel.guests} guests)`, metadata },
-      success_url: `${base}/deposit/success/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/quote/`,
+      intentDescription: "venue deposit",
     });
-    return NextResponse.json({ url: session.url });
+    if (!url) throw new Error("no url");
+    return NextResponse.json({ url, ref });
   } catch (e) {
     console.error("stripe venue checkout error", e instanceof Error ? e.message : e);
-    return fail("We could not start the payment. Please try again or message us on WhatsApp.", 502);
+    return fail(`We received your booking (${ref}) but could not open the payment. Please try again or message us on WhatsApp.`, 502);
   }
 }

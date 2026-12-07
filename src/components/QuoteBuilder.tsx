@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { computeQuote, DEPOSIT_PERCENT, FEE_PERCENT, MAX_GUESTS, mxn, PRICES, type Selection, type Tier } from "@/lib/quote";
+import PayNotice from "./PayNotice";
 import WhatsAppLink from "./WhatsAppLink";
 
 const input = "w-full rounded-sm border border-ink/20 bg-white px-4 py-3 outline-none focus:border-terracotta";
@@ -175,12 +176,12 @@ export default function QuoteBuilder({ rate }: { rate: number | null }) {
               </dl>
               <p className="mt-3 text-xs text-ink/55">Estimate, subject to availability and confirmation by our team.</p>
               <div className="mt-5 space-y-3">
-                <WhatsAppLink message={waMessage} label="quote_whatsapp" className="btn-ghost w-full">Send this quote on WhatsApp</WhatsAppLink>
                 {rate ? (
                   <button onClick={() => setPaying(true)} className="btn-primary w-full">Pay deposit {usd(quote.deposit)}</button>
                 ) : (
                   <p className="text-center text-xs text-ink/55">Online deposit is not available yet. Message us to hold your date.</p>
                 )}
+                <WhatsAppLink message={waMessage} label="quote_whatsapp" className="btn-ghost w-full">Send this quote on WhatsApp</WhatsAppLink>
               </div>
             </>
           )}
@@ -200,6 +201,8 @@ export default function QuoteBuilder({ rate }: { rate: number | null }) {
             {error && <p role="alert" className="rounded-sm bg-red-50 p-3 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-60">{busy ? "Redirecting…" : "Continue to secure payment"}</button>
             <p className="text-center text-xs text-ink/55">Paid in USD by card via Stripe. Converted at {rate} MXN per USD.</p>
+            <WhatsAppLink message={waMessage} label="quote_whatsapp_pay" className="btn-ghost w-full">Questions? Ask us on WhatsApp</WhatsAppLink>
+            <PayNotice />
           </form>
         )}
       </aside>

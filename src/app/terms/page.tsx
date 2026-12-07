@@ -1,5 +1,5 @@
 import LegalPage from "@/components/LegalPage";
-import { policy, site } from "@/config/site";
+import { merchantNotice, policy, site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -13,20 +13,21 @@ export default function Page() {
   return (
     <LegalPage
       title="Terms & Conditions"
-      updated="October 2026"
+      updated="December 2026"
       sections={[
         {
           h: "Bookings",
           p: [
-            "You can start a booking on this site by choosing your date, number of guests and add-ons and paying the deposit, or by messaging us on WhatsApp. The deposit starts your booking: we then confirm availability and your final price, and send you your booking confirmation with the total. Until you receive that confirmation, your booking is a request. Prices on this site are starting prices; the final price depends on date, location, number of guests and the add-ons you choose.",
+            "You can book on this site by choosing your date, number of guests and package and paying online, or by messaging us on WhatsApp. After you pay, we confirm every detail with you on WhatsApp. Add-ons, transportation and custom requests are quoted separately.",
           ],
         },
         {
-          h: "Deposit and payment",
+          h: "Payment",
           p: [
-            "Prices are published in US dollars. A 50% deposit starts your booking, calculated on the package price for your number of guests (or on your total stay for cabins). We confirm availability and the final amounts after the deposit, and set the balance with you: 7 days before the date for experiences and stays, and 30 days before for weddings.",
-            "The balance and the final conditions are set out in the contract for your booking. All services are subject to availability, and packages are customized to your needs. Destination rates may apply and are confirmed in your custom quote.",
-            "Where online payment is available, you can pay the deposit by card on our deposit page. Card payments are processed by Stripe in US dollars, and your bank may apply its own currency conversion or foreign transaction fees.",
+            "Prices are published in US dollars. Experiences, packages and cabin stays are paid in full when you book, calculated on the package price for your number of guests (or on your total stay for cabins). You can add an optional tip for the team; it goes entirely to the team.",
+            "Ranch wedding receptions are held with a 50% deposit, and the balance is due 30 days before the date. The balance and the final conditions are set out in the contract for your booking. All services are subject to availability. Destination rates may apply and are confirmed in your custom quote.",
+            "If we cannot provide your experience, we refund 100% of what you paid.",
+            `Card payments are processed by Stripe in US dollars and are charged by ${merchantNotice}. Your bank may apply its own currency conversion or foreign transaction fees.`,
             "For ranch estimates built with our quote calculator, prices are shown in Mexican pesos and the deposit is charged in US dollars at the exchange rate shown when you pay.",
           ],
         },

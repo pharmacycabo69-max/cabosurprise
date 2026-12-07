@@ -16,6 +16,8 @@ export function nightsBetween(start: unknown, end: unknown): number | null {
 
 export type DepositPlan = {
   usdCents: number;
+  /** True when usdCents is the whole price (no balance later). Only these take a tip. */
+  full: boolean;
   name: string;
   quoted: boolean;
   guests: number | null;
@@ -57,6 +59,7 @@ export function depositFor(itemId: string, guestsRaw: unknown, tierRaw: unknown,
         usdCents: total,
         name: item.name,
         quoted: false,
+        full: item.full,
         guests,
         nights,
         metadata: { service: item.name, nights: String(nights), ...(guests ? { guests: String(guests) } : {}), package_price_usd: String(item.from * nights), deposit_percent: String(item.depositPercent), balance_days: String(item.balanceDays) },
@@ -76,10 +79,11 @@ export function depositFor(itemId: string, guestsRaw: unknown, tierRaw: unknown,
         usdCents: Math.ceil((v.price * item.depositPercent) / 100) * 100, // whole dollars: 50% of $999 is $500
         name,
         quoted: false,
+        full: item.full,
         guests,
         packageUsd: v.price,
         metadata: { service: name, package: v.name, ...(guests ? { guests: String(guests) } : {}), package_price_usd: String(v.price), deposit_percent: String(item.depositPercent), balance_days: String(item.balanceDays) },
-        description: `${name}${guests ? `, ${guests} ${guests === 1 ? "person" : "people"}` : ""}. Package price $${v.price} USD, ${item.depositPercent}% deposit.`,
+        description: `${name}${guests ? `, ${guests} ${guests === 1 ? "person" : "people"}` : ""}. Package price $${v.price} USD${item.full ? "" : `, ${item.depositPercent}% deposit`}.`,
       },
     };
   }
@@ -95,10 +99,11 @@ export function depositFor(itemId: string, guestsRaw: unknown, tierRaw: unknown,
         usdCents: Math.round(price * item.depositPercent),
         name: item.name,
         quoted: false,
+        full: item.full,
         guests,
         packageUsd: price,
         metadata: { service: item.name, guests: String(guests), package_price_usd: String(price), deposit_percent: String(item.depositPercent), balance_days: String(item.balanceDays) },
-        description: `${item.name}, ${guests} guests. Package price $${price} USD, ${item.depositPercent}% deposit.`,
+        description: `${item.name}, ${guests} guests. Package price $${price} USD${item.full ? "" : `, ${item.depositPercent}% deposit`}.`,
       },
     };
   }
@@ -110,6 +115,7 @@ export function depositFor(itemId: string, guestsRaw: unknown, tierRaw: unknown,
         usdCents: item.deposit * 100,
         name: item.name,
         quoted: false,
+        full: item.full,
         guests,
         metadata: { service: item.name, ...(guests ? { guests: String(guests) } : {}), package_price_usd: String(item.from), deposit_percent: String(item.depositPercent), balance_days: String(item.balanceDays) },
         description: `${item.name}${guests ? `, ${guests} guests` : ""}`,
@@ -134,6 +140,7 @@ export function depositFor(itemId: string, guestsRaw: unknown, tierRaw: unknown,
       usdCents: Math.round(q.deposit / rate),
       name: item.name,
       quoted: true,
+      full: false,
       guests,
       lines: q.lines,
       totalMxn: q.total,

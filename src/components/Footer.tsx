@@ -24,7 +24,7 @@ export default function Footer() {
           <p><Link href="/privacy/" className="hover:underline">Privacy Policy</Link></p>
           <p><Link href="/terms/" className="hover:underline">Terms &amp; Conditions</Link></p>
           <p><Link href="/quote/" className="hover:underline">Ranch event quote</Link></p>
-          <p><Link href="/deposit/" className="hover:underline">Pay a deposit</Link></p>
+          <p><Link href="/deposit/" className="hover:underline">Book &amp; pay</Link></p>
         </div>
       </div>
     </footer>
