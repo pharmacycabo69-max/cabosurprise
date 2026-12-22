@@ -40,8 +40,8 @@ export default async function Success({ searchParams }: { searchParams: Promise<
   return (
     <main>
       <div className="mx-auto max-w-2xl px-5 py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-terracotta/15 text-3xl text-terracotta">✓</div>
-        <h1 className="mt-6 font-serif text-4xl md:text-5xl">{paid ? (paid.full ? "You're booked." : "Deposit received.") : "Thank you."}</h1>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-scarlet/15 text-3xl text-scarlet">✓</div>
+        <h1 className="mt-6 font-display text-4xl md:text-5xl">{paid ? (paid.full ? "You're booked." : "Deposit received.") : "Thank you."}</h1>
         {paid && (
           <p className="mt-4 text-ink/70">
             We received your {paid.full ? "payment" : "deposit"} of <strong className="font-medium">${paid.amount.toLocaleString("en-US")} {paid.currency.toUpperCase()}</strong>
@@ -49,7 +49,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
           </p>
         )}
         {!paid && <p className="mt-4 text-ink/70">If you completed a payment, a receipt will arrive by email shortly. Message us and we will confirm it.</p>}
-        <div className="mx-auto mt-8 max-w-md rounded-sm border border-ink/12 px-6 py-5 text-left text-sm text-ink/70">
+        <div className="mx-auto mt-8 max-w-md rounded-lg border border-ink/12 px-6 py-5 text-left text-sm text-ink/70">
           <p className="font-medium text-ink">What happens next</p>
           <ol className="mt-2 space-y-1.5">
             {paid?.full ? (
@@ -67,7 +67,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
           </ol>
         </div>
         <WhatsAppLink message={message} label="deposit_success" className="btn-primary mt-8">Send details on WhatsApp</WhatsAppLink>
-        <p className="mt-8"><Link href="/" className="text-sm text-terracotta hover:underline">Back to home</Link></p>
+        <p className="mt-8"><Link href="/" className="text-sm text-scarlet hover:underline">Back to home</Link></p>
         {paid && <PurchaseTracker id={paid.id} value={paid.amount} currency={paid.currency} />}
       </div>
       <Footer />

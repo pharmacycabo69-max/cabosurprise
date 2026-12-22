@@ -95,7 +95,7 @@ export const services: Record<Service["slug"], Service> = {
     intro:
       "Pick a package, tell us your date and where you are staying. We set everything up at your villa, hotel, beach, yacht or sunset ranch.",
     heroPhoto: "packages/hero.jpg",
-    heroPhotos: [{ src: "packages/hero.jpg", position: "60% 40%" }, { src: "hero/birthday-1.jpg", position: "50% 38%" }, { src: "hero/home-2.jpg", position: "55% 50%" }],
+    heroPhotos: [{ src: "ranch/palapa-dusk.jpg", position: "50% 60%" }, { src: "hero/birthday-1.jpg", position: "50% 38%" }, { src: "hero/home-2.jpg", position: "55% 50%" }],
     heroSubtitle: "Setups for every celebration, ready before you walk in.",
     cta: "Plan my surprise",
     packageIds: ["private-anniversary-dinner", "private-beach-horse-photoshoot", "ranch-wedding-reception", "ranch-cabin-stay", "private-beach-horse-experience", "bachelorette-ranch-party"],

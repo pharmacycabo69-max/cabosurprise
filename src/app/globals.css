@@ -2,33 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
-body { background: #FBF6EF; color: #2B2420; }
-::selection { background: #E9D5B0; color: #2B2420; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { @apply bg-paper text-ink; }
+::selection { @apply bg-marigold text-ink; }
+:focus-visible { outline: 3px solid theme("colors.marigold"); outline-offset: 2px; }
 
 @layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-8 py-4 text-[12px] font-medium uppercase tracking-[0.18em] text-cream transition hover:bg-terracotta;
+  .font-display { font-weight: 650; letter-spacing: -0.02em; }
+  h1, h2, h3 { text-wrap: balance; }
+
+  .btn-primary, .btn-ghost, .btn-light {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg px-6 py-3 text-center text-base font-semibold leading-tight transition-colors;
   }
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-ink/70 px-8 py-4 text-[12px] font-medium uppercase tracking-[0.18em] text-ink transition hover:bg-ink hover:text-cream;
-  }
-  .btn-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-cream px-8 py-4 text-[12px] font-medium uppercase tracking-[0.18em] text-ink transition hover:bg-white;
-  }
-  .btn-glass {
-    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-white/50 px-6 py-3 text-[12px] font-medium uppercase tracking-[0.18em] text-white transition hover:bg-white/15;
-  }
-  .btn-link {
-    @apply inline-flex items-center gap-2 border-b border-ink/35 pb-0.5 text-[12px] font-medium uppercase tracking-[0.18em] text-ink transition hover:border-terracotta hover:text-terracotta;
-  }
-  .section { @apply mx-auto max-w-6xl px-5 py-16 md:py-40; }
-  .eyebrow { @apply mb-6 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.32em] text-terracotta before:h-px before:w-12 before:bg-terracotta/70; }
-  .h2 { @apply font-serif text-4xl font-light leading-[1.05] tracking-tight md:text-6xl; }
+  .btn-primary { @apply bg-scarlet text-white hover:bg-scarlet-dark; }
+  .btn-ghost { @apply border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-white; }
+  .btn-light { @apply bg-white text-ink hover:bg-marigold; }
+  .btn-link { @apply inline-flex min-h-[44px] items-center font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-scarlet; }
+
+  .wrap { @apply mx-auto max-w-6xl px-5; }
+  .section { @apply mx-auto max-w-6xl px-5 py-14 md:py-24; }
+  .h2 { @apply font-display text-3xl leading-[1.08] md:text-5xl; }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
+/* Phones: the product price bar sits at the bottom, so the two floating buttons make room for it. */
+@media (max-width: 1023px) {
+  html:has([data-buybar="on"]) { --csfaq-lift: 76px !important; }
+  html:has([data-buybar="on"]) [data-floating-whatsapp],
+  html[data-quiet] [data-floating-whatsapp],
+  html[data-quiet] .csfaq-btn { display: none; }
+}
+
+/* The planner reaches both edges on laptops too, right where the floating buttons sit. */
+html[data-quiet]:has(#plan) :is(.csfaq-btn, [data-floating-whatsapp]) { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee { animation: none; }
+  html { scroll-behavior: auto; }
 }

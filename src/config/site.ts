@@ -291,38 +291,10 @@ export const featuredPackages: Pkg[] = [
   },
 ];
 
-export const venues = [
-  { name: "Your villa", photo: "venue-villa.jpg", text: "Terrace, pool deck or living room, styled before you arrive." },
-  { name: "Hotel room", photo: "venue-hotel.jpg", text: "We coordinate with the hotel so the room is ready at check-in." },
-  { name: "The beach", photo: "venue-beach.jpg", text: "Golden-hour setups with the Pacific behind you." },
-  { name: "A yacht", photo: "venue-yacht.jpg", text: "Decor and details onboard for a celebration at sea." },
-  { name: "Sunset ranch", photo: "venue-ranch.jpg", text: "Horse show, cabin and viewpoint, all to yourselves." },
-];
-
-export const addOns = [
-  "Photographer",
-  "Private chef",
-  "Bartender",
-  "Massage",
-  "Mariachi",
-  "Magician",
-  "Custom cake",
-  "Premium flowers",
-];
-
-export const steps = [
-  { title: "Tell us the occasion and date", text: "A quick WhatsApp message is all it takes." },
-  { title: "We send options and price", text: "Clear USD pricing, no surprises (except the good ones)." },
-  { title: "We set up before you arrive", text: "Our team handles every detail, on site." },
-  { title: "You walk in", text: "And everything is exactly as you imagined." },
-];
-
-export const gallery = Array.from({ length: 8 }, (_, i) => `gallery-${i + 1}.jpg`);
-
 export const serviceSteps = [
-  { title: "Message us", text: "Tell us the occasion and your date on WhatsApp." },
-  { title: "We confirm date, venue and details", text: "You get clear options and a price in USD." },
-  { title: "We set it up before you arrive", text: "You walk in and everything is ready." },
+  { title: "Pick your date and book", text: "Choose the experience and the date, and pay by card. Prefer to talk first? Message us on WhatsApp." },
+  { title: "We confirm the details", text: "Place, time, food, flowers and extras, all with our team on WhatsApp." },
+  { title: "You walk in", text: "Everything is set up before you arrive." },
 ];
 
 export type Proposal = {
@@ -330,6 +302,7 @@ export type Proposal = {
   name: string;
   from: number;
   photo: string;
+  photoPosition?: string;
   intro: string;
   includes: string[];
 };
@@ -367,7 +340,8 @@ export const proposals: Proposal[] = [
     id: "ranch",
     name: "Ranch Proposal with horses & mariachi",
     from: 1990,
-    photo: "proposal-ranch.jpg",
+    photo: "ranch/pergola-flowers-2.jpg",
+    photoPosition: "50% 0%",
     intro: "Our signature. A private ranch at sunset, horses, and a live mariachi to celebrate the yes.",
     includes: [
       "Private ranch access at sunset",

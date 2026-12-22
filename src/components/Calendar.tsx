@@ -34,9 +34,9 @@ export default function Calendar({ value, end = "", min, range = false, onChange
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <button type="button" onClick={() => shift(-1)} disabled={atMin} aria-label="Previous month" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-terracotta disabled:opacity-30 disabled:hover:border-ink/15">‹</button>
-        <p className="font-serif text-xl">{MONTHS[view.m]} {view.y}</p>
-        <button type="button" onClick={() => shift(1)} aria-label="Next month" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-terracotta">›</button>
+        <button type="button" onClick={() => shift(-1)} disabled={atMin} aria-label="Previous month" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-scarlet disabled:opacity-30 disabled:hover:border-ink/15">‹</button>
+        <p className="font-display text-xl">{MONTHS[view.m]} {view.y}</p>
+        <button type="button" onClick={() => shift(1)} aria-label="Next month" className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-scarlet">›</button>
       </div>
       <div className="grid grid-cols-7 text-center text-[11px] uppercase tracking-wider text-ink/45">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="py-1">{d}</span>)}
@@ -58,7 +58,7 @@ export default function Calendar({ value, end = "", min, range = false, onChange
               onClick={() => pick(s)}
               aria-pressed={sel}
               className={`aspect-square text-sm transition ${
-                sel ? "rounded-full bg-terracotta text-white shadow-md" : inRange ? "rounded-none bg-champagne/50" : off ? "rounded-full text-ink/25" : "rounded-full hover:bg-champagne/50"
+                sel ? "rounded-full bg-scarlet text-white shadow-md" : inRange ? "rounded-none bg-marigold/50" : off ? "rounded-full text-ink/25" : "rounded-full hover:bg-marigold/50"
               }`}
             >
               {d}

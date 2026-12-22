@@ -1,165 +1,108 @@
-import Hero from "./Hero";
+import BuyBox from "./BuyBox";
 import Gallery from "./Gallery";
 import Steps from "./Steps";
 import FaqList from "./FaqList";
 import FinalCta from "./FinalCta";
 import Footer from "./Footer";
-import Reveal from "./Reveal";
-import PackageCard from "./PackageCard";
-import DepositLink from "./DepositLink";
+import OfferCard from "./OfferCard";
+import Photo from "./Photo";
 import WhatsAppLink from "./WhatsAppLink";
-import MobileFold from "./MobileFold";
 import LocationMap from "./LocationMap";
-import { faqsFor, featuredPackages, policy, refundPromise, serviceSteps } from "@/config/site";
-import { payCta, payableItems } from "@/config/payments";
+import { faqsFor, featuredPackages, packages, serviceSteps } from "@/config/site";
+import { payableItems } from "@/config/payments";
+import { offers } from "@/config/catalog";
 import type { Product } from "@/config/products";
 
-const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const occasionsOf = (id: string) => [...featuredPackages, ...packages].find((x) => x.id === id)?.occasions ?? [];
 
 export default function ProductPage({ product: p }: { product: Product }) {
   const pkg = featuredPackages.find((x) => x.id === p.packageId)!;
   const pay = payableItems.find((x) => x.id === pkg.id)!;
-  const percent = pay.depositPercent;
-  const faqs = [...p.faqExtra, ...faqsFor(percent)];
-  const related = featuredPackages.filter((x) => x.id !== pkg.id).slice(0, 3);
+  const faqs = [...p.faqExtra, ...faqsFor(pay.depositPercent)];
+  // A wedding (paid with a deposit) is never an extra to something else.
+  const related = offers.filter((o) => o.id !== pkg.id && o.pay.full && pkg.occasions.some((x) => occasionsOf(o.id).includes(x))).slice(0, 3);
+  // Group sizes and named packages are already in the price box; this leaves the larger, custom versions.
+  const upgrades = (p.options ?? []).filter((o) => o.price && o.text && !pay.variants?.some((v) => v.name === o.title));
+  const [first, ...rest] = p.heroPhotos.map((h) => (typeof h === "string" ? { src: h, position: undefined } : h));
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   const transportMessage = `Hi, I'd like to add private transportation to ${pkg.name} in Cabo. Pickup: [hotel, villa or residence], passengers: [number].`;
-  const policies = [
-    "Prices are published in USD.",
-    pay.full
-      ? "You pay the package price when you book, with an optional tip for the team. We then confirm every detail with you on WhatsApp."
-      : `A ${percent}% deposit holds your date. We then confirm availability and your final price, and send your confirmation with the balance.`,
-    refundPromise,
-    `Cancel more than ${policy.refundDays} days before your date and your payment is refunded.`,
-    "All services are subject to availability.",
-    "Packages are customized to your needs. Destination rates may apply, and are confirmed in your custom quote.",
-  ];
 
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <Hero title={p.h1} subtitle={p.heroSubtitle} cta={p.cta} message={p.message} label={`${p.slug}_hero`} photos={p.heroPhotos} secondary={{ label: "See what's included", href: "#offer" }} />
 
-      <section id="offer" className="section scroll-mt-4">
-        <div className="grid gap-y-10 lg:grid-cols-[1.3fr_1fr] lg:gap-x-16">
-          <Reveal className="lg:col-start-1 lg:row-start-1">
-            <p className="max-w-2xl font-serif text-[1.3rem] font-light leading-snug md:text-4xl md:leading-[1.2]">{p.intro}</p>
-            {p.related && <p className="mt-4 text-sm"><a href={p.related.href} className="underline underline-offset-4">{p.related.text}</a></p>}
-          </Reveal>
-
-          <Reveal delay={0.05} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <aside className="rounded-sm bg-white p-6 shadow-[0_20px_50px_-25px_rgba(43,36,32,0.4)] md:p-7 lg:sticky lg:top-24">
-              <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-terracotta">From</p>
-              <p className="mt-1 font-serif text-5xl font-light">{usd(pkg.from)} <span className="text-lg text-ink/55">USD</span></p>
-              <p className="mt-1 text-sm text-ink/60">{pkg.unit}</p>
-              <div className="mt-6 space-y-3">
-                <DepositLink item={pkg.id} className="btn-primary w-full">
-                  {pay.payOnline ? payCta(pay) : "Request a Custom Quote"}
-                </DepositLink>
-                <WhatsAppLink message={p.message} label={`${p.slug}_offer`} packageName={pkg.name} className="btn-ghost w-full">Ask on WhatsApp</WhatsAppLink>
-              </div>
-              <p className="mt-4 text-xs text-ink/55">
-                {pay.payOnline
-                  ? `${pay.full ? "Book and pay in a minute. We then confirm every detail with you on WhatsApp." : "Pay your deposit to hold your date. We then confirm availability and your final price."} ${refundPromise}`
-                  : "We confirm availability and your custom quote on WhatsApp."}
-              </p>
-            </aside>
-          </Reveal>
-
-          <div className="lg:col-start-1 lg:row-start-2">
-            <MobileFold title="What's included" defaultOpen>
-              <ul className="space-y-2 text-base md:text-lg">
-                {pkg.includes.map((i) => (
-                  <li key={i} className="flex gap-3"><span className="text-terracotta">✦</span>{i}</li>
-                ))}
-              </ul>
-              {p.notice && <p className="mt-5 rounded-sm bg-champagne/30 p-4 text-sm">{p.notice}</p>}
-            </MobileFold>
-
-            {pay.addons.length > 0 && (
-              <MobileFold title="Available add-ons">
-                <ul className="flex flex-wrap gap-2">
-                  {pay.addons.map((a) => (
-                    <li key={a.id} className="rounded-sm border border-ink/20 px-4 py-2 text-sm" title={a.note}>{a.name}</li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-sm text-ink/60">Add them when you book. Quoted separately and confirmed on WhatsApp.</p>
-              </MobileFold>
-            )}
-
-            {p.options && (
-              <MobileFold title={p.optionsTitle ?? "Options"}>
-                <ul className="grid gap-3 sm:grid-cols-2">
-                  {p.options.map((o) => (
-                    <li key={o.title + (o.price ?? "")} className="rounded-sm border border-ink/15 bg-white/60 p-4 md:p-5">
-                      <p className="font-serif text-lg font-light md:text-xl">{o.title}</p>
-                      {o.price && <p className="mt-1 text-sm font-medium text-terracotta">{o.price}</p>}
-                      {o.text && <p className="mt-2 text-sm text-ink/70">{o.text}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </MobileFold>
-            )}
-
-            <MobileFold title="Good to know">
-              <ul className="space-y-3 text-ink/75">
-                {p.goodToKnow.map((g) => (
-                  <li key={g} className="flex gap-3"><span className="text-terracotta">—</span>{g}</li>
-                ))}
-              </ul>
-            </MobileFold>
-          </div>
-        </div>
-      </section>
-
-      {/* Transportation: available on every product */}
-      <section className="bg-[#F4E9DD]">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-16 md:grid-cols-[1fr_auto] md:items-center md:py-20">
-          <Reveal>
-            <p className="eyebrow">Transportation</p>
-            <h2 className="font-serif text-3xl leading-tight md:text-4xl">Add private transportation.</h2>
-            <p className="mt-3 max-w-2xl text-ink/70">
-              Arrive in comfort from your hotel, villa or residence in Los Cabos. Priced separately, according to your pickup location, number of passengers and type of vehicle.
-            </p>
-          </Reveal>
-          <WhatsAppLink message={transportMessage} label={`${p.slug}_transport`} className="btn-ghost justify-self-start md:justify-self-end">Ask about transportation</WhatsAppLink>
-        </div>
-      </section>
-
-      <section className="section !pb-6 !pt-10 md:!pt-24">
-        <MobileFold title="Booking & payment">
-          <ul className="grid gap-3 text-ink/75 md:grid-cols-2">
-            {policies.map((x) => (
-              <li key={x} className="flex gap-3"><span className="text-terracotta">—</span>{x}</li>
+      <section className="wrap grid gap-8 pb-14 pt-5 md:pb-20 md:pt-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
+        <div>
+          <div className="grid grid-cols-2 gap-2 md:gap-3">
+            <Photo src={first.src} position={first.position} alt={pkg.name} priority className="col-span-2 aspect-[4/3] rounded-lg md:aspect-[16/10]" sizes="(min-width: 1024px) 60vw, 100vw" />
+            {rest.slice(0, 2).map((h) => (
+              <Photo key={h.src} src={h.src} position={h.position} alt="" className="hidden aspect-[4/3] rounded-lg sm:block" sizes="30vw" />
             ))}
+          </div>
+
+          <h1 className="mt-6 font-display text-4xl leading-[1.04] md:mt-8 md:text-6xl">{p.h1.replace(/\.$/, "")}</h1>
+          <p className="mt-4 max-w-[62ch] text-lg leading-relaxed text-ink/80">{p.intro}</p>
+          {p.related && <p className="mt-3"><a href={p.related.href} className="font-medium underline underline-offset-4 hover:text-scarlet">{p.related.text}</a></p>}
+
+          <div className="mt-8 lg:hidden"><BuyBox item={pkg.id} message={p.message} label={p.slug} /></div>
+
+          <h2 className="mt-10 font-display text-2xl md:text-3xl">What&apos;s included</h2>
+          <ul className="mt-4 divide-y divide-ink/10 border-y border-ink/10 text-lg">
+            {pkg.includes.map((i) => <li key={i} className="py-3">{i}</li>)}
           </ul>
-        </MobileFold>
-      </section>
+          {p.notice && <p className="mt-5 rounded-lg bg-marigold/25 p-4">{p.notice}</p>}
 
-      <Gallery title={p.galleryTitle} files={p.gallery} alt={`${pkg.name} in Cabo`} />
-      <Steps items={serviceSteps} />
+          {(pay.addons.length > 0 || upgrades.length > 0) && (
+            <>
+              <h2 className="mt-10 font-display text-2xl md:text-3xl">Make it bigger</h2>
+              {upgrades.map((o) => (
+                <div key={o.title} className="mt-4 rounded-lg bg-mist p-5">
+                  <h3 className="flex flex-wrap items-baseline justify-between gap-x-4 font-display text-lg">{o.title} <span className="tabular-nums">{o.price}</span></h3>
+                  <p className="mt-1 text-ink/75">{o.text}</p>
+                </div>
+              ))}
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {pay.addons.filter((a) => !upgrades.some((o) => a.name.startsWith(o.title.split(" · ")[0]))).map((a) => (
+                  <li key={a.id} className="rounded-lg border border-ink/20 px-4 py-2">{a.name}{a.note && <span className="block text-sm text-ink/65">{a.note}</span>}</li>
+                ))}
+                <li className="rounded-lg border border-ink/20 px-4 py-2">Private transportation</li>
+              </ul>
+              <p className="mt-3 text-ink/70">Tick what you want when you book. We send you the price of each extra on WhatsApp before you decide.</p>
+            </>
+          )}
 
-      <section className="section">
-        <Reveal>
-          <p className="eyebrow">FAQ</p>
-          <h2 className="h2 mb-10">Good questions.</h2>
-          <FaqList items={faqs} />
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 pb-24 md:pb-32">
-        <Reveal>
-          <p className="eyebrow">More to explore</p>
-          <h2 className="h2 mb-10">You might also like.</h2>
-        </Reveal>
-        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-          {related.map((r) => <div key={r.id} className="w-[74%] shrink-0 snap-start sm:w-auto"><PackageCard p={r} /></div>)}
+          <h2 className="mt-10 font-display text-2xl md:text-3xl">Good to know</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-ink/80 marker:text-scarlet">
+            {p.goodToKnow.map((g) => <li key={g}>{g}</li>)}
+          </ul>
+          <WhatsAppLink message={transportMessage} label={`${p.slug}_transport`} className="btn-link mt-4">Ask about transportation from your hotel or villa</WhatsAppLink>
         </div>
+
+        <aside className="hidden lg:block">
+          <div className="sticky top-[92px] rounded-xl bg-mist p-7"><BuyBox item={pkg.id} message={p.message} label={p.slug} bar={false} /></div>
+        </aside>
       </section>
+
+      <Steps items={serviceSteps} />
+      <Gallery title={p.galleryTitle} files={p.gallery} alt={`${pkg.name} in Cabo`} />
+
+      <section className="wrap pb-14 md:pb-24">
+        <h2 className="h2 mb-8">Questions people ask</h2>
+        <FaqList items={faqs} />
+      </section>
+
+      {related.length > 0 && (
+        <section className="wrap pb-14 md:pb-24">
+          <h2 className="h2">Goes well with this</h2>
+          <div className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3">
+            {related.map((o) => <OfferCard key={o.id} o={o} />)}
+          </div>
+        </section>
+      )}
 
       {p.showMap && <LocationMap />}
       <FinalCta message={p.message} label={`${p.slug}_final`} />

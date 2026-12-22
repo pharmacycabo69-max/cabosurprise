@@ -10,7 +10,7 @@ import WhatsAppLink from "./WhatsAppLink";
 import PayNotice from "./PayNotice";
 import TipPicker, { tipUsd, type Tip } from "./TipPicker";
 
-const input = "w-full rounded-sm border border-ink/20 bg-white px-4 py-3 outline-none focus:border-terracotta";
+const input = "w-full rounded-lg border border-ink/20 bg-white px-4 py-3 outline-none focus:border-scarlet";
 const pad = (n: number) => String(n).padStart(2, "0");
 const money = (n: number, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -48,17 +48,17 @@ type Estimate = {
 type Tier = "general" | "destination" | "";
 
 
-export default function DepositModal({ item, onClose, onBack, extraStep = false }: { item: string; onClose: () => void; onBack?: () => void; extraStep?: boolean }) {
+export default function DepositModal({ item, onClose, onBack, extraStep = false, initialGuests, initialVariant }: { item: string; onClose: () => void; onBack?: () => void; extraStep?: boolean; initialGuests?: number; initialVariant?: string }) {
   const it = payableItems.find((p) => p.id === item);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [date, setDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [guestsText, setGuestsText] = useState(String(it?.party.start ?? 2));
+  const [guestsText, setGuestsText] = useState(String(initialGuests ?? it?.party.start ?? 2));
   const [transport, setTransport] = useState(false);
   const [picked, setPicked] = useState<string[]>([]); // add-on ids
   const [tier, setTier] = useState<Tier>("");
   const variants = it?.variants ?? [];
-  const [variantId, setVariantId] = useState(variants.find((v) => v.popular)?.id ?? ""); // the popular package is preselected
+  const [variantId, setVariantId] = useState(initialVariant ?? variants.find((v) => v.popular)?.id ?? ""); // the popular package is preselected
   const variant = variants.find((v) => v.id === variantId);
   const [est, setEst] = useState<Estimate | null>(null);
   const [estError, setEstError] = useState("");
@@ -168,16 +168,16 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label={`Deposit for ${it.name}`}
-        className="max-h-[94vh] w-full overflow-y-auto rounded-t-lg bg-cream p-6 shadow-2xl sm:max-w-md sm:rounded-sm sm:p-8"
+        aria-label={`Book ${it.name}`}
+        className="max-h-[94vh] w-full overflow-y-auto rounded-t-lg bg-paper p-6 shadow-2xl sm:max-w-md sm:rounded-lg sm:p-8"
         initial={{ y: 40, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.25em] text-terracotta">Step {step + offset} of {total} · {TITLES[step - 1]}</p>
-            <h2 className="mt-2 font-serif text-2xl leading-tight">{it.name}</h2>
+            <p className="text-sm font-medium text-scarlet">Step {step + offset} of {total} · {TITLES[step - 1]}</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight">{it.name}</h2>
             {quoteMode || stay ? (
               <p className="mt-1 text-sm text-ink/65">From ${it.from.toLocaleString("en-US")} USD{it.unit ? ` · ${it.unit}` : ""}</p>
             ) : (
@@ -190,11 +190,11 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
               )
             )}
           </div>
-          <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-terracotta">×</button>
+          <button onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-lg transition hover:border-scarlet">×</button>
         </div>
 
         <div className="mt-4 flex gap-1.5">
-          {Array.from({ length: total }, (_, k) => k + 1).map((n) => <span key={n} className={`h-1 flex-1 rounded-full ${n <= step + offset ? "bg-terracotta" : "bg-ink/15"}`} />)}
+          {Array.from({ length: total }, (_, k) => k + 1).map((n) => <span key={n} className={`h-1 flex-1 rounded-full ${n <= step + offset ? "bg-scarlet" : "bg-ink/15"}`} />)}
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -202,12 +202,12 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
             <motion.div key="s1" {...slide} className="mt-6">
               {stay && (
                 <div className="mb-4 grid grid-cols-2 divide-x divide-ink/15 border border-ink/15 text-center text-sm">
-                  <div className={`px-3 py-2.5 ${date && !endDate ? "bg-champagne/30" : ""}`}>
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-ink/50">Check-in</p>
+                  <div className={`px-3 py-2.5 ${date && !endDate ? "bg-marigold/30" : ""}`}>
+                    <p className="text-sm font-medium text-ink/50">Check-in</p>
                     <p className="mt-0.5 font-medium">{date ? short(date) : "Select"}</p>
                   </div>
                   <div className={`px-3 py-2.5 ${date && !endDate ? "" : ""}`}>
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-ink/50">Check-out</p>
+                    <p className="text-sm font-medium text-ink/50">Check-out</p>
                     <p className="mt-0.5 font-medium">{endDate ? short(endDate) : date ? "Select" : "—"}</p>
                   </div>
                 </div>
@@ -226,9 +226,9 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
 
           {step === 2 && (
             <motion.div key="s2" {...slide} className="mt-6">
-              <p className="rounded-sm bg-champagne/30 px-4 py-2.5 text-sm">
+              <p className="rounded-lg bg-marigold/30 px-4 py-2.5 text-sm">
                 <span className="text-ink/60">{stay ? "Your stay:" : "Event date:"}</span> <strong className="font-medium">{stay ? `${short(date)} → ${short(endDate)} · ${nights} ${nights === 1 ? "night" : "nights"}` : pretty(date)}</strong>{" "}
-                <button type="button" onClick={() => setStep(1)} className="ml-1 text-terracotta underline">Change</button>
+                <button type="button" onClick={() => setStep(1)} className="ml-1 text-scarlet underline">Change</button>
               </p>
 
               {variants.length > 0 && (
@@ -236,11 +236,11 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   <p className="text-sm font-medium">Choose your package</p>
                   <div className="mt-2 space-y-2">
                     {variants.map((v) => (
-                      <label key={v.id} className={`block cursor-pointer rounded-sm border px-4 py-3 text-sm transition ${variantId === v.id ? "border-terracotta bg-terracotta/5" : "border-ink/15 hover:border-ink/40"}`}>
+                      <label key={v.id} className={`block cursor-pointer rounded-lg border px-4 py-3 text-sm transition ${variantId === v.id ? "border-scarlet bg-scarlet/5" : "border-ink/15 hover:border-ink/40"}`}>
                         <input type="radio" name="variant" value={v.id} checked={variantId === v.id} onChange={() => setVariantId(v.id)} className="sr-only" />
                         <span className="flex items-baseline justify-between gap-3">
-                          <span className="font-medium">{v.name}{v.popular && <span className="ml-2 rounded-full bg-champagne/60 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-ink/70">Most booked</span>}</span>
-                          <span className="font-serif text-lg">${v.price.toLocaleString("en-US")}</span>
+                          <span className="font-medium">{v.name}{v.popular && <span className="ml-2 rounded-full bg-marigold/60 px-2 py-0.5 text-sm font-medium text-ink/70">Most booked</span>}</span>
+                          <span className="font-display text-lg">${v.price.toLocaleString("en-US")}</span>
                         </span>
                         <span className="mt-1 block text-ink/60">{v.includes.join(" · ")}</span>
                       </label>
@@ -251,24 +251,24 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
 
               <p className="mt-6 text-center text-sm font-medium">{party.label}</p>
               <div className="mt-3 flex items-center justify-center gap-4">
-                <button type="button" aria-label="Fewer" onClick={() => setGuests((guestsOk ? guests : party.min) - 1)} disabled={guestsOk && guests <= party.min} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/20 text-2xl transition hover:border-terracotta disabled:opacity-30">−</button>
+                <button type="button" aria-label="Fewer" onClick={() => setGuests((guestsOk ? guests : party.min) - 1)} disabled={guestsOk && guests <= party.min} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/20 text-2xl transition hover:border-scarlet disabled:opacity-30">−</button>
                 <input
                   aria-label={party.label}
                   inputMode="numeric"
                   value={guestsText}
                   onChange={(e) => setGuestsText(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                  className="w-28 rounded-sm border border-ink/20 bg-white py-3 text-center font-serif text-4xl outline-none focus:border-terracotta"
+                  className="w-28 rounded-lg border border-ink/20 bg-white py-3 text-center font-display text-4xl outline-none focus:border-scarlet"
                 />
-                <button type="button" aria-label="More" onClick={() => setGuests((guestsOk ? guests : party.min - 1) + 1)} disabled={guestsOk && guests >= party.max} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/20 text-2xl transition hover:border-terracotta">+</button>
+                <button type="button" aria-label="More" onClick={() => setGuests((guestsOk ? guests : party.min - 1) + 1)} disabled={guestsOk && guests >= party.max} className="flex h-12 w-12 items-center justify-center rounded-full border border-ink/20 text-2xl transition hover:border-scarlet">+</button>
               </div>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {party.quick.map((n) => (
-                  <button key={n} type="button" onClick={() => setGuests(n)} className={`rounded-full border px-4 py-1.5 text-sm transition ${guests === n ? "border-ink bg-ink text-cream" : "border-ink/20 text-ink/70 hover:border-ink"}`}>{n}</button>
+                  <button key={n} type="button" onClick={() => setGuests(n)} className={`rounded-full border px-4 py-1.5 text-sm transition ${guests === n ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/70 hover:border-ink"}`}>{n}</button>
                 ))}
               </div>
 
-              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-sm border border-ink/15 px-4 py-3 text-sm">
-                <input type="checkbox" checked={transport} onChange={(e) => setTransport(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#C4663D]" />
+              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-lg border border-ink/15 px-4 py-3 text-sm">
+                <input type="checkbox" checked={transport} onChange={(e) => setTransport(e.target.checked)} className="mt-0.5 h-4 w-4 accent-scarlet" />
                 <span>
                   <span className="font-medium">Add private transportation</span>
                   <span className="block text-ink/60">From your hotel, villa or residence. Priced by location, passengers and vehicle type.</span>
@@ -276,7 +276,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
               </label>
 
               {addons.length > 0 && (
-                <details className="group mt-4 rounded-sm border border-ink/15">
+                <details className="group mt-4 rounded-lg border border-ink/15">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
                     <span>
                       <span className="font-medium">Add-ons</span>{" "}
@@ -293,12 +293,12 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                       {addons.map((a) => {
                         const on = picked.includes(a.id);
                         return (
-                          <label key={a.id} className={`flex cursor-pointer items-start gap-3 rounded-sm border px-4 py-2.5 text-sm transition ${on ? "border-terracotta bg-terracotta/5" : "border-ink/15 hover:border-ink/40"}`}>
+                          <label key={a.id} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-2.5 text-sm transition ${on ? "border-scarlet bg-scarlet/5" : "border-ink/15 hover:border-ink/40"}`}>
                             <input
                               type="checkbox"
                               checked={on}
                               onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.id] : p.filter((x) => x !== a.id)))}
-                              className="mt-0.5 h-4 w-4 accent-[#9C6B43]"
+                              className="mt-0.5 h-4 w-4 accent-scarlet"
                             />
                             <span>
                               <span className="font-medium">{a.name}</span>
@@ -317,7 +317,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   <p className="text-sm font-medium">Rate</p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {([["general", "General"], ["destination", "Destination"]] as const).map(([v, label]) => (
-                      <label key={v} className={`cursor-pointer rounded-sm border px-4 py-3 text-center text-sm transition ${tier === v ? "border-terracotta bg-terracotta/10" : "border-ink/15"}`}>
+                      <label key={v} className={`cursor-pointer rounded-lg border px-4 py-3 text-center text-sm transition ${tier === v ? "border-scarlet bg-scarlet/10" : "border-ink/15"}`}>
                         <input type="radio" name="tier" value={v} checked={tier === v} onChange={() => setTier(v)} className="sr-only" />
                         {label}
                       </label>
@@ -327,7 +327,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
               )}
 
               {tooMany ? (
-                <div className="mt-6 rounded-sm bg-champagne/30 p-4 text-sm">
+                <div className="mt-6 rounded-lg bg-marigold/30 p-4 text-sm">
                   Groups of more than {limit} are quoted by our team.
                   <WhatsAppLink message={waMessage} label="deposit_modal_large_group" className="btn-primary mt-3 w-full">Message our team</WhatsAppLink>
                 </div>
@@ -342,7 +342,7 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
 
           {step === 3 && quoteMode && (
             <motion.div key="s3q" {...slide} className="mt-6">
-              <div className="rounded-sm bg-white p-5 text-sm shadow-sm">
+              <div className="rounded-lg bg-mist p-5 text-sm">
                 <dl className="space-y-3">
                   {stay ? (
                     <>
@@ -358,9 +358,9 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   {addons.length > 0 && (
                     <div className="flex justify-between gap-4"><dt className="text-ink/60">Add-ons</dt><dd className="text-right font-medium">{pickedNames.length ? pickedNames.join(", ") : "None"}</dd></div>
                   )}
-                  <div className="flex justify-between gap-4 border-t border-ink/10 pt-3"><dt className="text-ink/60">Starting price</dt><dd className="text-right font-serif text-lg">From ${it.from.toLocaleString("en-US")} USD{stay ? " / night" : ""}</dd></div>
+                  <div className="flex justify-between gap-4 border-t border-ink/10 pt-3"><dt className="text-ink/60">Starting price</dt><dd className="text-right font-display text-lg">From ${it.from.toLocaleString("en-US")} USD{stay ? " / night" : ""}</dd></div>
                   {stay && nights >= 1 && (
-                    <div className="flex justify-between gap-4"><dt className="text-ink/60">Starting estimate, {nights} {nights === 1 ? "night" : "nights"}</dt><dd className="text-right font-serif text-lg">${(it.from * nights).toLocaleString("en-US")} USD</dd></div>
+                    <div className="flex justify-between gap-4"><dt className="text-ink/60">Starting estimate, {nights} {nights === 1 ? "night" : "nights"}</dt><dd className="text-right font-display text-lg">${(it.from * nights).toLocaleString("en-US")} USD</dd></div>
                   )}
                 </dl>
               </div>
@@ -375,10 +375,10 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
 
           {step === 3 && !quoteMode && (
             <motion.form key="s3" onSubmit={submit} {...slide} className="mt-6 space-y-4">
-              <div className="rounded-sm bg-white p-4 text-sm shadow-sm">
+              <div className="rounded-lg bg-mist p-4 text-sm">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink/70">
                   <span>{stay ? `${short(date)} → ${short(endDate)} · ${nights} ${nights === 1 ? "night" : "nights"}` : pretty(date)}</span><span aria-hidden>·</span><span>{guests} {noun}</span>
-                  <button type="button" onClick={() => setStep(2)} className="ml-auto text-terracotta underline">Change</button>
+                  <button type="button" onClick={() => setStep(2)} className="ml-auto text-scarlet underline">Change</button>
                 </div>
                 {estError ? (
                   <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-700">{estError}</p>
@@ -395,12 +395,12 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                       ))}
                     </ul>
                     <p className="mt-2 text-xs text-ink/55">Prices in MXN. Extras and decoration are quoted with our team.</p>
-                    <div className="mt-3 flex justify-between border-t border-ink/10 pt-3 font-serif text-lg"><span>Estimated total</span><span>${money(est.totalMxn ?? 0)} MXN</span></div>
+                    <div className="mt-3 flex justify-between border-t border-ink/10 pt-3 font-display text-lg"><span>Estimated total</span><span>${money(est.totalMxn ?? 0)} MXN</span></div>
                   </>
                 ) : est.packageUsd ? (
                   <div className="mt-3 flex justify-between gap-4 text-ink/75">
                     <span>{variant ? `${variant.name} package` : `Package price for ${guests} ${noun}`}</span>
-                    <span className="shrink-0 font-serif text-lg text-ink">${money(est.packageUsd, 0)} USD</span>
+                    <span className="shrink-0 font-display text-lg text-ink">${money(est.packageUsd, 0)} USD</span>
                   </div>
                 ) : (
                   <p className="mt-3 text-ink/70">
@@ -416,16 +416,16 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
                   <div className="mt-3 flex justify-between gap-4 border-t border-ink/10 pt-3 text-ink/75"><span>Tip for the team</span><span>${fmt(tipNow)} USD</span></div>
                 )}
                 {est && (
-                  <div className="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3 text-terracotta">
+                  <div className="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3 text-scarlet">
                     <span>{full ? "Total today" : `Deposit today (${it.depositPercent}%)`}</span>
-                    <span className="text-right font-serif text-2xl">${fmt(payNow)} USD</span>
+                    <span className="text-right font-display text-2xl">${fmt(payNow)} USD</span>
                   </div>
                 )}
               </div>
 
               {est && full && <TipPicker value={tip} onChange={setTip} priceUsd={depositNow} />}
 
-              <ol className="space-y-1.5 rounded-sm border border-ink/12 px-4 py-3 text-sm text-ink/70">
+              <ol className="space-y-1.5 rounded-lg border border-ink/12 px-4 py-3 text-sm text-ink/70">
                 {full ? (
                   <>
                     <li><span className="font-medium text-ink">1. Book and pay</span> by card in a minute.</li>
@@ -455,10 +455,10 @@ export default function DepositModal({ item, onClose, onBack, extraStep = false 
               </label>
               <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <label className="flex items-start gap-3 text-sm">
-                <input name="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-[#C4663D]" />
+                <input name="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-scarlet" />
                 <span>I agree to the <Link href="/terms/" target="_blank" className="underline">Terms &amp; Conditions</Link>, including the cancellation policy.</span>
               </label>
-              {error && <p role="alert" className="rounded-sm bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+              {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               <button type="submit" disabled={busy || !est} className="btn-primary w-full disabled:opacity-50">
                 {busy ? "Redirecting to secure payment…" : est ? `${full ? "Book & pay" : "Pay deposit"} $${fmt(payNow)}` : "Preparing your quote…"}
               </button>

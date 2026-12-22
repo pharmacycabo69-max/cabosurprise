@@ -5,18 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#FBF6EF",
-        // "terracotta" now holds a refined bronze. Original brand value: #C4663D (dark #A4512E).
-        terracotta: { DEFAULT: "#9C6B43", dark: "#7E5330" },
-        champagne: "#E9D5B0",
-        blush: "#E8B4A6",
-        ink: "#2B2420",
+        // Taken from the ranch at dusk: aubergine sky, the red dress, the last light.
+        paper: "#FFFFFF",
+        mist: "#F7F0F4",
+        ink: "#2A1023",
+        scarlet: { DEFAULT: "#C4122F", dark: "#9A0C24" },
+        marigold: "#F7B24A",
+        rose: "#E7B9C4",
       },
-      keyframes: { marquee: { "0%": { transform: "translateX(0)" }, "100%": { transform: "translateX(-50%)" } } },
-      animation: { marquee: "marquee 45s linear infinite" },
       fontFamily: {
-        serif: ["var(--font-fraunces)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
     },
   },

@@ -59,7 +59,7 @@ export const products: Product[] = [
     goodToKnow: [
       "The price is per event and depends on your group size, from $790 USD for two.",
       "Tell us your date, your group size and any food preferences or allergies.",
-      "We confirm availability, the menu and the final details with you on WhatsApp after your deposit.",
+      "We confirm availability, the menu and the final details with you on WhatsApp after you book.",
     ],
     faqExtra: [{ q: "Is the price per person?", a: "No. The price is per event and changes with your group size, from $790 USD for two guests up to $4,490 USD for 13 to 15 guests. Larger groups are quoted by our team." }],
     galleryTitle: "Dinner setups",

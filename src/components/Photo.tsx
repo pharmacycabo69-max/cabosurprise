@@ -18,7 +18,7 @@ export default function Photo({
 }) {
   const abs = /(^|\s)absolute(\s|$)/.test(className);
   return (
-    <div className={`${abs ? "" : "relative"} overflow-hidden bg-gradient-to-br from-blush via-[#F1CFC2] to-terracotta/70 ${className}`}>
+    <div className={`${abs ? "" : "relative"} overflow-hidden bg-gradient-to-br from-rose to-scarlet/70 ${className}`}>
       <Image src={`/photos/${src}`} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" style={position ? { objectPosition: position } : undefined} />
     </div>
   );

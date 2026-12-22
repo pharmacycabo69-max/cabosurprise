@@ -6,7 +6,7 @@ import PayNotice from "./PayNotice";
 import TipPicker, { tipUsd, type Tip } from "./TipPicker";
 import WhatsAppLink from "./WhatsAppLink";
 
-const input = "w-full rounded-sm border border-ink/20 bg-white px-4 py-3 outline-none focus:border-terracotta";
+const input = "w-full rounded-lg border border-ink/20 bg-white px-4 py-3 outline-none focus:border-scarlet";
 
 export default function DepositForm({ initialItem }: { initialItem?: string }) {
   // Fixed-price items only. Items priced by group size, package or nights (dinners, photoshoot, weddings, cabins)
@@ -76,7 +76,7 @@ export default function DepositForm({ initialItem }: { initialItem?: string }) {
           <input name="amount" type="number" required min={customLimits.min} max={customLimits.max} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className={input} placeholder="e.g. 250" />
         </label>
       ) : (
-        <p className="rounded-sm bg-champagne/30 p-4 text-sm">
+        <p className="rounded-lg bg-marigold/30 p-4 text-sm">
           {full ? (
             <>Package price: <strong className="font-medium">${selected?.deposit.toLocaleString("en-US")} USD</strong>, paid when you book. Add-ons are quoted separately.</>
           ) : (
@@ -110,16 +110,16 @@ export default function DepositForm({ initialItem }: { initialItem?: string }) {
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
       <label className="flex items-start gap-3 text-sm">
-        <input name="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-[#C4663D]" />
+        <input name="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-scarlet" />
         <span>
           I agree to the <Link href="/terms/" className="underline" target="_blank">Terms &amp; Conditions</Link>, including the cancellation policy.
         </span>
       </label>
 
-      {error && <p role="alert" className="rounded-sm bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <button type="submit" disabled={busy} className="btn-primary w-full disabled:opacity-60">
-        {busy ? "Redirecting to secure payment…" : price > 0 ? `${full ? "Book & pay" : "Pay deposit"} $${(price + tipNow).toLocaleString("en-US", { maximumFractionDigits: 2 })}` : "Continue to secure payment"}
+        {busy ? "Redirecting to secure payment…" : price > 0 ? `${full ? "Book & pay" : "Pay deposit"} $${(price + tipNow).toLocaleString("en-US", { minimumFractionDigits: (price + tipNow) % 1 ? 2 : 0, maximumFractionDigits: 2 })}` : "Continue to secure payment"}
       </button>
       <WhatsAppLink message="Hi, I have a question before booking." label="deposit_page_question" className="btn-ghost w-full">Questions? Ask us on WhatsApp</WhatsAppLink>
       <PayNotice />

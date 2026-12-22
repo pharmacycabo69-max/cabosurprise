@@ -19,8 +19,8 @@ export default function QuotePage() {
   return (
     <main>
       <div className="mx-auto max-w-6xl px-5 py-14">
-        <Link href="/" className="text-sm text-terracotta hover:underline">← Back home</Link>
-        <h1 className="mt-6 font-serif text-4xl md:text-6xl">Build your ranch event quote.</h1>
+        <Link href="/" className="text-sm text-scarlet hover:underline">← Back home</Link>
+        <h1 className="mt-6 font-display text-4xl md:text-6xl">Build your ranch event quote.</h1>
         <p className="mt-3 max-w-2xl text-ink/70">Choose your guest count and extras to see an instant estimate in Mexican pesos. Send it to us on WhatsApp or hold your date with a deposit.</p>
         <div className="mt-10"><QuoteBuilder rate={rate} /></div>
       </div>

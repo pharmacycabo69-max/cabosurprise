@@ -1,18 +1,20 @@
 import Hero from "./Hero";
-import Experiences from "./Experiences";
-import VenueBanner from "./VenueBanner";
-import PackageCard from "./PackageCard";
 import Gallery from "./Gallery";
 import Steps from "./Steps";
 import FaqList from "./FaqList";
 import FinalCta from "./FinalCta";
 import Footer from "./Footer";
-import Reveal from "./Reveal";
-import { commonFaqs, featuredPackages, packages, serviceSteps } from "@/config/site";
+import OfferCard from "./OfferCard";
+import WhatsAppLink from "./WhatsAppLink";
+import { commonFaqs, serviceSteps } from "@/config/site";
+import { pick, priceGroups } from "@/config/catalog";
 import type { Service } from "@/config/services";
 
+const grid = "mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3";
+
 export default function ServicePage({ s }: { s: Service }) {
-  const list = s.packageIds.map((id) => [...featuredPackages, ...packages].find((p) => p.id === id)!).filter(Boolean);
+  const hero = s.heroPhotos?.[0] ?? s.heroPhoto;
+  const photo = typeof hero === "string" ? { src: hero, position: undefined } : hero;
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -21,44 +23,36 @@ export default function ServicePage({ s }: { s: Service }) {
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <Hero title={s.h1} subtitle={s.heroSubtitle} cta={s.cta} message={s.message} label={`${s.slug}_hero`} photos={s.heroPhotos ?? [s.heroPhoto]} secondary={{ label: "See packages", href: "#packages" }} />
+      <Hero title={s.h1.replace(/\.$/, "")} subtitle={s.heroSubtitle} photo={photo.src} position={photo.position}>
+        <a href="#packages" className="btn-primary">See prices</a>
+        <WhatsAppLink message={s.message} label={`${s.slug}_hero`} className="btn-light">Ask on WhatsApp</WhatsAppLink>
+      </Hero>
 
-      {s.slug === "packages" ? (
-        <>
-          <VenueBanner />
-          <section className="section !pb-14 md:!pb-20">
-            <Reveal>
-              <p className="max-w-2xl font-serif text-2xl font-light leading-snug md:text-4xl md:leading-[1.2]">{s.intro}</p>
-            </Reveal>
+      <div id="packages">
+        {s.slug === "packages" ? (
+          priceGroups.map((g) => (
+            <section key={g.title} className="wrap pt-12 last:pb-14 md:pt-20 md:last:pb-24">
+              <h2 className="h2">{g.title}</h2>
+              <p className="mt-3 max-w-[60ch] text-lg text-ink/75">{g.text}</p>
+              <div className={grid}>{pick(g.ids).map((o) => <OfferCard key={o.id} o={o} />)}</div>
+            </section>
+          ))
+        ) : (
+          <section className="section">
+            <p className="max-w-[60ch] text-lg leading-relaxed text-ink/80 md:text-xl">{s.intro}</p>
+            <div className={grid}>{pick(s.packageIds).map((o) => <OfferCard key={o.id} o={o} linked={o.href !== s.path} />)}</div>
+            {s.note && <p className="mt-8 rounded-lg bg-marigold/25 p-4">{s.note}</p>}
+            {s.related && <p className="mt-6"><a href={s.related.href} className="font-medium underline underline-offset-4 hover:text-scarlet">{s.related.text}</a></p>}
           </section>
-          <Experiences intro={false} />
-        </>
-      ) : (
-      <section id="packages" className="section scroll-mt-4">
-          <Reveal>
-            <p className="max-w-2xl text-base font-light text-ink/75 md:text-xl">{s.intro}</p>
-          </Reveal>
-          <div className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:mt-14 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-14 sm:overflow-visible sm:px-0 lg:grid-cols-3">
-            {list.map((p) => (
-              <div key={p.id} className="w-[74%] shrink-0 snap-start sm:w-auto"><PackageCard p={p} linked={false} /></div>
-            ))}
-          </div>
-          {s.note && <p className="mt-6 rounded-sm bg-champagne/30 p-4 text-sm">{s.note}</p>}
-          {s.related && <p className="mt-4 text-sm"><a href={s.related.href} className="underline underline-offset-4">{s.related.text}</a></p>}
-        </section>
-      )}
+        )}
+      </div>
 
-      <Gallery title={s.galleryTitle} files={s.gallery} alt={`${s.slug} setup in Cabo`} />
       <Steps items={serviceSteps} />
-
-      <section className="section">
-        <Reveal>
-          <p className="eyebrow">FAQ</p>
-          <h2 className="h2 mb-8">Good questions.</h2>
-          <FaqList items={commonFaqs} />
-        </Reveal>
+      <Gallery title={s.galleryTitle} files={s.gallery} alt={`${s.slug} setup in Cabo`} />
+      <section className="wrap pb-14 md:pb-24">
+        <h2 className="h2 mb-8">Questions people ask</h2>
+        <FaqList items={commonFaqs} />
       </section>
-
       <FinalCta message={s.message} label={`${s.slug}_final`} />
       <Footer />
     </main>

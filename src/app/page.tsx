@@ -1,16 +1,13 @@
 import Hero from "@/components/Hero";
-import Experiences from "@/components/Experiences";
-import Marquee from "@/components/Marquee";
-import VenueBanner from "@/components/VenueBanner";
+import Planner from "@/components/Planner";
+import RanchVenue from "@/components/RanchVenue";
+import EventPhotos from "@/components/EventPhotos";
 import LocationMap from "@/components/LocationMap";
-import Statement from "@/components/Statement";
-import Venues from "@/components/Venues";
-import AddOns from "@/components/AddOns";
 import Steps from "@/components/Steps";
-import Proof from "@/components/Proof";
+import FaqList from "@/components/FaqList";
 import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
-import { site, steps, venueLocation } from "@/config/site";
+import { commonFaqs, serviceSteps, site, venueLocation } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -31,7 +28,7 @@ const jsonLd = {
   image: `${site.url}/photos/og.jpg`,
   telephone: "+526242261023",
   areaServed: { "@type": "AdministrativeArea", name: "Los Cabos, Baja California Sur, Mexico" },
-  priceRange: "$425–$9,500",
+  priceRange: "$190–$27,500",
   sameAs: [site.instagram],
 };
 
@@ -54,27 +51,22 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(venueLd) }} />
       <Hero
-        title="Private experiences in Los Cabos."
-        subtitle="Ranch weddings, chef-led dinners and horseback experiences, designed around you."
-        cta="Request a custom quote"
-        message="Hi, I'd like to plan a private experience in Cabo on [date]."
-        label="hero"
-        quote
-        photos={[{ src: "hero.jpg", position: "60% 40%" }, { src: "ranch/rider-sunset.jpg", position: "50% 45%" }, { src: "ranch/palapa-dusk.jpg", position: "50% 55%" }, { src: "ranch/terrace-sunset.jpg", position: "50% 50%" }, { src: "ranch/rider-ranch.jpg", position: "50% 50%" }]}
-        secondary={{ label: "See experiences", href: "#packages" }}
+        tall
+        title="Your big moment in Cabo, ready when you walk in"
+        subtitle="Proposals, dinners, bachelorettes and weddings at a private ranch, on the beach or in your villa. See the price and book online."
+        photo="hero.jpg"
+        position="62% 35%"
       />
-      <VenueBanner />
-      <Marquee className="hidden bg-terracotta text-white md:block" items={["Ranch weddings", "Private dinners", "Horseback experiences", "Beach photoshoots", "Ranch cabin stays", "Bachelorette parties"]} />
-      <Statement />
-      <Experiences />
-      <div className="hidden md:block">
-        <Venues />
-        <AddOns />
-      </div>
-      <Steps items={steps} />
-      <Proof />
+      <Planner />
+      <RanchVenue />
+      <Steps items={serviceSteps} />
+      <EventPhotos />
+      <section className="wrap pb-14 md:pb-24">
+        <h2 className="h2 mb-8">Before you book</h2>
+        <FaqList items={commonFaqs} />
+      </section>
       <LocationMap />
-      <FinalCta quote />
+      <FinalCta />
       <Footer />
     </main>
   );
