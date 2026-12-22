@@ -34,8 +34,8 @@ body { @apply bg-paper text-ink; }
   html[data-quiet] .csfaq-btn { display: none; }
 }
 
-/* The planner reaches the left edge on laptops too, right where the questions button sits. */
-html[data-quiet]:has(#plan) .csfaq-btn { display: none; }
+/* The planner reaches both edges on laptops too, right where the floating buttons sit. */
+html[data-quiet]:has(#plan) :is(.csfaq-btn, [data-floating-whatsapp]) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
