@@ -1,31 +1,41 @@
 import Link from "next/link";
+import { navLinks } from "@/config/nav";
 import { site } from "@/config/site";
 import InstagramLink from "./InstagramLink";
 import WhatsAppLink from "./WhatsAppLink";
 
+const more = [
+  { href: "/birthday/", label: "Birthday decor" },
+  { href: "/bachelorette/", label: "Bachelorette decor" },
+  { href: "/honeymoon/", label: "Honeymoon setups" },
+  { href: "/private-beach-horse-photoshoot/", label: "Horse photoshoots" },
+  { href: "/quote/", label: "Ranch event calculator" },
+];
+const legal = [
+  { href: "/privacy/", label: "Privacy Policy" },
+  { href: "/terms/", label: "Terms & Conditions" },
+];
+
+const Links = ({ items }: { items: { href: string; label: string }[] }) => (
+  <ul>
+    {items.map((l) => <li key={l.href}><Link href={l.href} className="inline-block py-1.5 hover:text-scarlet">{l.label}</Link></li>)}
+  </ul>
+);
+
 export default function Footer() {
   return (
-    <footer className="border-t border-ink/10 bg-cream">
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 text-sm text-ink/70 md:grid-cols-3">
-        <div>
-          <p className="font-serif text-xl text-ink">Cabo Surprise</p>
-          <p className="mt-1">Cabo Surprise · Los Cabos, Mexico</p>
+    <footer className="bg-paper">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 pb-28 pt-12 text-[15px] text-ink/80 md:grid-cols-4 md:pb-16">
+        <div className="col-span-2 md:col-span-1">
+          <p className="font-display text-xl text-ink">Cabo Surprise</p>
+          <p className="mt-2">Rancho McCoy, Cabo San Lucas, Mexico</p>
+          <p className="mt-3"><WhatsAppLink message="Hi, I'd like to plan a surprise in Cabo on [date]." label="footer_phone" className="inline-block py-1 font-semibold text-ink hover:text-scarlet">{site.phoneDisplay}</WhatsAppLink></p>
+          <p><a href={`mailto:${site.email}`} className="inline-block py-1 hover:text-scarlet">{site.email}</a></p>
+          <p><InstagramLink className="inline-block py-1 hover:text-scarlet" /></p>
         </div>
-        <div className="space-y-1">
-          <p>
-            <WhatsAppLink message="Hi, I'd like to plan a surprise in Cabo on [date]." label="footer_phone" className="hover:underline">
-              {site.phoneDisplay}
-            </WhatsAppLink>
-          </p>
-          <p><a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a></p>
-          <p><InstagramLink className="hover:underline" /></p>
-        </div>
-        <div className="space-y-1 md:text-right">
-          <p><Link href="/privacy/" className="hover:underline">Privacy Policy</Link></p>
-          <p><Link href="/terms/" className="hover:underline">Terms &amp; Conditions</Link></p>
-          <p><Link href="/quote/" className="hover:underline">Ranch event quote</Link></p>
-          <p><Link href="/deposit/" className="hover:underline">Book &amp; pay</Link></p>
-        </div>
+        <Links items={navLinks} />
+        <Links items={more} />
+        <Links items={legal} />
       </div>
     </footer>
   );

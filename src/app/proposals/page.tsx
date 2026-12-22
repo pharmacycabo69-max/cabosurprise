@@ -1,6 +1,5 @@
 import Hero from "@/components/Hero";
 import Photo from "@/components/Photo";
-import Reveal from "@/components/Reveal";
 import Steps from "@/components/Steps";
 import FaqList from "@/components/FaqList";
 import FinalCta from "@/components/FinalCta";
@@ -36,43 +35,36 @@ export default function ProposalsPage() {
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <Hero
-        title="Say yes in Cabo."
-        subtitle="Villa, beach or sunset ranch. We build the moment, keep the secret and capture every second."
-        cta="Plan my proposal"
-        message="Hi, I'd like to plan a proposal in Cabo on [date]."
-        label="proposals_hero"
-        photos={[{ src: "proposals-hero.jpg", position: "50% 35%" }, { src: "proposal-ranch.jpg", position: "50% 40%" }, { src: "hero/proposals-3.jpg", position: "50% 55%" }]}
-        secondary={{ label: "See the three settings", href: "#settings" }}
-      />
+      <Hero title="Plan your proposal in Cabo" subtitle="Villa, beach or sunset ranch. We build the setting, keep the secret and cue the moment." photo="ranch/firepit.jpg" position="60% 60%">
+        <a href="#settings" className="btn-primary">See the three settings</a>
+        <WhatsAppLink message="Hi, I'd like to plan a proposal in Cabo on [date]." label="proposals_hero" className="btn-light">Plan it on WhatsApp</WhatsAppLink>
+      </Hero>
 
-      <section id="settings" className="section scroll-mt-4">
-        <Reveal>
-          <p className="eyebrow">Three ways to ask</p>
-          <h2 className="h2 max-w-2xl">Choose your setting.</h2>
-        </Reveal>
+      <section id="settings" className="section">
+        <h2 className="h2">Where will you ask?</h2>
         <div className="mt-10 space-y-14 md:mt-12 md:space-y-24">
           {proposals.map((p, i) => (
-            <Reveal key={p.id}>
+            <div key={p.id}>
               <article className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
                 <Photo
                   src={p.photo}
                   alt={`${p.name} in Los Cabos`}
-                  className={`aspect-[4/3] rounded-sm md:aspect-[4/5] ${i % 2 ? "md:order-2" : ""}`}
+                  position={p.photoPosition}
+                  className={`aspect-[4/3] rounded-lg md:aspect-[4/5] ${i % 2 ? "md:order-2" : ""}`}
                   sizes="(min-width: 768px) 50vw, 100vw"
                 />
                 <div>
-                  <h3 className="font-serif text-3xl md:text-4xl">{p.name}</h3>
-                  <p className="mt-2 font-serif text-2xl text-terracotta">From ${p.from.toLocaleString("en-US")} USD</p>
+                  <h3 className="font-display text-3xl md:text-4xl">{p.name}</h3>
+                  <p className="mt-2 font-display text-2xl tabular-nums">From ${p.from.toLocaleString("en-US")} USD</p>
                   <p className="mt-4 text-lg text-ink/75">{p.intro}</p>
-                  <h4 className="mt-6 text-xs font-medium uppercase tracking-[0.2em] text-ink/50">What’s included</h4>
-                  <ul className="mt-3 space-y-2">
+                  <h4 className="mt-6 text-sm font-medium text-ink/50">What’s included</h4>
+                  <ul className="mt-3 list-disc space-y-1.5 pl-5 marker:text-scarlet">
                     {p.includes.map((x) => (
-                      <li key={x} className="flex gap-2"><span className="text-terracotta">✦</span>{x}</li>
+                      <li key={x}>{x}</li>
                     ))}
                   </ul>
-                  <div className="mt-6 rounded-sm bg-champagne/30 p-4 text-sm">
-                    <strong className="font-medium">Add-on:</strong> hidden photographer &amp; video, so you never miss her reaction.
+                  <div className="mt-6 rounded-lg bg-marigold/30 p-4 text-sm">
+                    <strong className="font-medium">Add-on:</strong> hidden photographer &amp; video, so you never miss the reaction.
                   </div>
                   <div className="mt-7 flex flex-wrap gap-3">
                     <DepositLink item={`proposal-${p.id}`} className="btn-primary">
@@ -88,28 +80,27 @@ export default function ProposalsPage() {
                   </div>
                 </div>
               </article>
-            </Reveal>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-champagne/25">
+      <section className="bg-mist">
         <div className="section">
-          <Reveal>
-            <p className="eyebrow">Add-on</p>
-            <h2 className="h2 max-w-2xl">The hidden photographer.</h2>
+          <div>
+            <h2 className="h2 max-w-2xl">The hidden photographer</h2>
             <p className="mt-4 max-w-2xl text-lg text-ink/70">
               Proposals happen once. Our photographer and videographer blend in and capture the build-up, the question and the happy tears.
             </p>
-          </Reveal>
+          </div>
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {proposalAddOns.map((a) => (
-              <Reveal key={a.name}>
-                <div className="rounded-sm bg-white p-7">
-                  <h3 className="font-serif text-2xl">{a.name}</h3>
+              <div key={a.name}>
+                <div className="rounded-lg bg-white p-7">
+                  <h3 className="font-display text-2xl">{a.name}</h3>
                   <p className="mt-2 text-ink/70">{a.text}</p>
                 </div>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -117,7 +108,7 @@ export default function ProposalsPage() {
 
       <Gallery title="Proposal setups" files={proposalGallery} alt="Proposal setup in Cabo" />
       <Steps items={serviceSteps} />
-      <Steps items={secretSteps.slice(0, 4)} title="How we keep it a secret" heading="Your partner never sees it coming." />
+      <Steps items={secretSteps.slice(0, 4)} heading="How we keep it a secret" />
       <section className="mx-auto max-w-6xl px-5 pt-10">
         <p className="text-ink/70">
           <strong className="font-medium text-ink">{secretSteps[4].title}.</strong> {secretSteps[4].text}
@@ -125,11 +116,10 @@ export default function ProposalsPage() {
       </section>
 
       <section className="section">
-        <Reveal>
-          <p className="eyebrow">FAQ</p>
-          <h2 className="h2 mb-8">Good questions.</h2>
+        <div>
+          <h2 className="h2 mb-8">Questions people ask</h2>
           <FaqList items={proposalFaqs} />
-        </Reveal>
+        </div>
       </section>
 
       <FinalCta

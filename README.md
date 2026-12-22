@@ -16,9 +16,13 @@ npm run dev
 - Service landing copy, galleries and WhatsApp messages: `src/config/services.ts`
 - Photos: `public/photos/` (see its README)
 
+## Home page planner
+Visitors pick an occasion and a group size and see what fits, with the price for that group. The order of the results is `occasionChoices` in `src/config/catalog.ts`; prices come from `site.ts`.
+Ads can open it already filled in: `/?for=proposal`, `anniversary`, `bachelorette`, `birthday`, `honeymoon`, `wedding` or `fun`.
+
 ## Tracking
 Set in `.env.local` / Vercel: `NEXT_PUBLIC_GOOGLE_ADS_ID` (AW-…), `NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL`, `NEXT_PUBLIC_META_PIXEL_ID`.
-Events: `whatsapp_click` (+ Meta `Contact` and the Google Ads conversion), `instagram_click`, `package_click`. UTMs are appended to the WhatsApp text.
+Events: `whatsapp_click` (+ Meta `Contact` and the Google Ads conversion), `instagram_click`, `package_click`, `planner_occasion`, `quote_open`, `deposit_click`. UTMs are appended to the WhatsApp text.
 
 Google Ads conversion snippet (already wired; this is what it sends):
 ```js

@@ -3,7 +3,7 @@ import { useState } from "react";
 import DepositModal from "./DepositModal";
 
 // Opens the date + details modal. The href keeps the link usable without JavaScript.
-export default function DepositLink({ item, className, children }: { item: string; className?: string; children: React.ReactNode }) {
+export default function DepositLink({ item, className, children, guests, variant }: { item: string; className?: string; children: React.ReactNode; /** Preselected in the modal. */ guests?: number; variant?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -18,7 +18,7 @@ export default function DepositLink({ item, className, children }: { item: strin
       >
         {children}
       </a>
-      {open && <DepositModal item={item} onClose={() => setOpen(false)} />}
+      {open && <DepositModal item={item} initialGuests={guests} initialVariant={variant} onClose={() => setOpen(false)} />}
     </>
   );
 }
