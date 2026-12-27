@@ -31,6 +31,7 @@ export default function Footer() {
           <p className="mt-2">Rancho McCoy, Cabo San Lucas, Mexico</p>
           <p className="mt-3"><WhatsAppLink message="Hi, I'd like to plan a surprise in Cabo on [date]." label="footer_phone" className="inline-block py-1 font-semibold text-ink hover:text-scarlet">{site.phoneDisplay}</WhatsAppLink></p>
           <p><a href={`mailto:${site.email}`} className="inline-block py-1 hover:text-scarlet">{site.email}</a></p>
+          <p><a href={`tel:${site.helpTel}`} className="inline-block py-1 hover:text-scarlet">Emergencies and complaints: {site.helpDisplay}</a></p>
           <p><InstagramLink className="inline-block py-1 hover:text-scarlet" /></p>
         </div>
         <Links items={navLinks} />

@@ -5,6 +5,9 @@ export const site = {
   // International format, digits only (52 = Mexico, 1 = mobile prefix for WhatsApp).
   whatsappNumber: "5216242261023",
   phoneDisplay: "+52 624 226 1023",
+  /** Emergencies and complaints, the same line on every site of the group (owner, 2026-12-26). */
+  helpDisplay: "+52 624 226 1023",
+  helpTel: "+526242261023",
   email: "mccoyrancho@gmail.com",
   instagram: "https://www.instagram.com/rancho_mccoy/",
   tagline: "Private experiences in Los Cabos.",
