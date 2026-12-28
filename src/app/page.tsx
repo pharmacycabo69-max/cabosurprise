@@ -7,13 +7,13 @@ import Steps from "@/components/Steps";
 import FaqList from "@/components/FaqList";
 import FinalCta from "@/components/FinalCta";
 import Footer from "@/components/Footer";
-import { commonFaqs, serviceSteps, site, venueLocation } from "@/config/site";
+import { commonFaqs, ranchWeddings, serviceSteps, site, venueLocation } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Cabo Surprise | Ranch Weddings & Private Experiences",
+  title: "Private Experiences & Celebrations in Los Cabos | Cabo Surprise",
   description:
-    "Private experiences and exclusive celebrations in Los Cabos: ranch weddings, chef-led dinners, horseback experiences and more, designed around you.",
+    "Proposals, birthdays, bachelorettes, anniversary dinners and horseback experiences in Los Cabos. Choose your occasion, see the price and book online.",
   path: "/",
   og: "og.jpg",
   keywords: ["proposal in cabo", "cabo birthday surprise", "bachelorette cabo decor", "cabo room decoration"],
@@ -36,7 +36,7 @@ const venueLd = {
   "@context": "https://schema.org",
   "@type": "EventVenue",
   name: "Rancho McCoy",
-  url: `${site.url}/ranch-wedding-reception/`,
+  url: `${ranchWeddings}/`,
   description: "A private ranch event venue in Cabo San Lucas with exclusive use for weddings and private celebrations.",
   maximumAttendeeCapacity: 180,
   address: { "@type": "PostalAddress", addressLocality: "Cabo San Lucas", addressRegion: "BCS", addressCountry: "MX" },
