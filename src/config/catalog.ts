@@ -33,8 +33,8 @@ export type OccasionChoice = { key: string; label: string; occasion: Occasion; g
 export const occasionChoices: OccasionChoice[] = [
   { key: "proposal", label: "Proposal", occasion: "Proposal", guests: 2, ids: ["proposal-ranch", "proposal-beach", "proposal-villa", "private-anniversary-dinner", "private-beach-horse-photoshoot", "mariachi"] },
   { key: "anniversary", label: "Anniversary", occasion: "Anniversary", guests: 2, ids: ["private-anniversary-dinner", "anniversary", "private-beach-horse-photoshoot", "honeymoon", "mariachi", "welcome"] },
-  { key: "bachelorette", label: "Bachelorette", occasion: "Bachelorette", guests: 8, ids: ["bachelorette-ranch-party", "bachelorette", "private-beach-horse-experience", "ranch-cabin-stay"] },
   { key: "birthday", label: "Birthday", occasion: "Birthday", guests: 6, ids: ["birthday", "bachelorette-ranch-party", "mariachi", "welcome", "private-beach-horse-experience", "ranch-cabin-stay"] },
+  { key: "bachelorette", label: "Bachelorette", occasion: "Bachelorette", guests: 8, ids: ["bachelorette-ranch-party", "bachelorette", "private-beach-horse-experience", "ranch-cabin-stay"] },
   { key: "honeymoon", label: "Honeymoon", occasion: "Honeymoon", guests: 2, ids: ["honeymoon", "private-anniversary-dinner", "private-beach-horse-photoshoot", "ranch-cabin-stay", "private-beach-horse-experience", "anniversary"] },
   { key: "wedding", label: "Wedding", occasion: "Wedding", guests: 50, ids: ["ranch-wedding-reception", "ranch-cabin-stay"] },
   { key: "fun", label: "Just for fun", occasion: "Just Because", guests: 2, ids: ["private-beach-horse-experience", "private-beach-horse-photoshoot", "ranch-cabin-stay", "private-anniversary-dinner", "mariachi", "welcome"] },

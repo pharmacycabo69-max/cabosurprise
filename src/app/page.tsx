@@ -50,14 +50,17 @@ export default function Home() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(venueLd) }} />
-      <Hero
-        tall
-        title="Your big moment in Cabo, ready when you walk in"
-        subtitle="Proposals, dinners, bachelorettes and weddings at a private ranch, on the beach or in your villa. See the price and book online."
-        photo="hero.jpg"
-        position="62% 35%"
+      <Planner
+        hero={
+          <Hero
+            tall
+            title="Your big moment in Cabo, ready when you walk in"
+            subtitle={<>Proposals, dinners, bachelorettes and weddings<span className="max-sm:hidden"> at a private ranch, on the beach or in your villa</span>. See the price and book online.</>}
+            photo="hero.jpg"
+            position="62% 35%"
+          />
+        }
       />
-      <Planner />
       <RanchVenue />
       <Steps items={serviceSteps} />
       <EventPhotos />

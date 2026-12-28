@@ -15,7 +15,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper">
       <div className="wrap flex h-[68px] items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2 whitespace-nowrap font-display text-xl">
-          <Image src="/icon-192.png" alt="" width={36} height={36} className="hidden mix-blend-multiply min-[375px]:block" priority />
+          <Image src="/icon-192.png" alt="" width={36} height={36} className="hidden mix-blend-multiply min-[390px]:block" priority />
           Cabo Surprise
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-6 text-[15px] font-medium lg:flex">
