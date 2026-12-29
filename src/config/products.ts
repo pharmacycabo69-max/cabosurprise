@@ -104,7 +104,7 @@ export const products: Product[] = [
     slug: "ranch-wedding-reception",
     path: "/ranch-wedding-reception/",
     packageId: "ranch-wedding-reception",
-    metaTitle: "Ranch Wedding Venue in Los Cabos | Rancho McCoy",
+    metaTitle: "Ranch Wedding Reception Package | Cabo Surprise",
     metaDescription:
       "Host your wedding reception with exclusive use of Rancho McCoy in Cabo San Lucas for 6 hours: furniture, decoration, dinner, DJ, lighting and service. Up to 180 guests.",
     keywords: ["ranch wedding reception cabo", "rustic wedding venue cabo san lucas", "los cabos ranch wedding venue"],

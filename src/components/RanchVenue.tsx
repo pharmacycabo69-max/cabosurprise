@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BuyBox from "./BuyBox";
 import Photo from "./Photo";
+import { ranchWeddings } from "@/config/site";
 
 // Weddings are the largest sale, so the home page answers "how much for my group?" right here.
 export default function RanchVenue() {
@@ -18,7 +19,10 @@ export default function RanchVenue() {
             <Photo src="ranch/table-setting.jpg" alt="Place settings with flowers" className="aspect-square rounded-lg" sizes="(min-width: 1024px) 18vw, 33vw" />
             <Photo src="bachelorette.jpg" alt="Guests dancing under the palapa" className="aspect-square rounded-lg" sizes="(min-width: 1024px) 18vw, 33vw" />
           </div>
-          <Link href="/ranch-wedding-reception/" className="btn-link mt-4 !text-white hover:!text-marigold">See the wedding venue</Link>
+          <div className="mt-4 flex flex-wrap gap-x-6">
+            <Link href="/ranch-wedding-reception/" className="btn-link !text-white hover:!text-marigold">See the wedding package</Link>
+            <a href={`${ranchWeddings}/`} className="btn-link !text-white hover:!text-marigold">Visit Rancho McCoy Weddings</a>
+          </div>
         </div>
         <div className="lg:pt-2">
           <BuyBox item="ranch-wedding-reception" bar={false} label="home_wedding" message="Hi, I'd like to check a wedding date at Rancho McCoy: [date], for [number] guests." />

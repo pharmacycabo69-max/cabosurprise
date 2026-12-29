@@ -15,6 +15,9 @@ export const site = {
     "Private experiences and exclusive celebrations in Los Cabos: ranch weddings, chef-led dinners and horseback experiences, designed around you.",
 };
 
+// Weddings have their own site. Cabo Surprise leads with private experiences and links there.
+export const ranchWeddings = "https://www.ranchomccoyweddings.com";
+
 // Policy numbers shown on /terms/ and in the FAQs. Edit here to change them everywhere.
 export const policy = {
   /** 100 = paid in full when booking (owner, 2026-12-07). Weddings override it with a deposit on the package. */
